@@ -1,0 +1,67 @@
+{
+  "cadai": 1,
+  "name": "KeysPrint",
+  "units": "mm",
+  "created": "2026-12-15T21:17:49+00:00",
+  "modified": "2026-12-15T21:18:04+00:00",
+  "rollback": null,
+  "params": {},
+  "views": {},
+  "comments": [],
+  "body_materials": {
+    "KeyBL": "pla",
+    "KeyBR": "pla",
+    "KeyTR": "pla",
+    "KeyTL": "pla"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "import",
+      "name": "Imported1",
+      "suppressed": false,
+      "params": {
+        "file": "imported/CornerKey.step",
+        "name": "KeyBL"
+      }
+    },
+    {
+      "id": "f2",
+      "type": "import",
+      "name": "Imported2",
+      "suppressed": false,
+      "params": {
+        "file": "imported/KeyBR.step",
+        "x": 80.0,
+        "name": "KeyBR"
+      }
+    },
+    {
+      "id": "f3",
+      "type": "import",
+      "name": "Imported3",
+      "suppressed": false,
+      "params": {
+        "file": "imported/KeyTR.step",
+        "y": 90.0,
+        "name": "KeyTR"
+      }
+    },
+    {
+      "id": "f4",
+      "type": "import",
+      "name": "Imported4",
+      "suppressed": false,
+      "params": {
+        "file": "imported/KeyTL.step",
+        "x": 80.0,
+        "y": 90.0,
+        "name": "KeyTL"
+      }
+    }
+  ]
+}

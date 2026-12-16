@@ -1,0 +1,81 @@
+{
+  "cadai": 1,
+  "name": "EE02Photo",
+  "units": "mm",
+  "created": "2026-12-13T15:41:36+00:00",
+  "modified": "2026-12-13T15:41:45+00:00",
+  "rollback": null,
+  "params": {},
+  "views": {},
+  "comments": [],
+  "body_materials": {},
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [
+    {
+      "id": "a1",
+      "kind": "face",
+      "anchor": {
+        "center": [
+          20.615,
+          40.0,
+          7.2
+        ],
+        "area": 3298.4,
+        "geom": "plane",
+        "body": "Photo",
+        "offset": [
+          0.0,
+          0.0,
+          0.1
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "feature": "Boss-Extrude1"
+      },
+      "feature": "Boss-Extrude1",
+      "texture": "file:textures/ee02_top.png",
+      "aspect": 0.51521,
+      "fit": true
+    }
+  ],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": 41.23,
+            "h": 80.0,
+            "center": false
+          }
+        ],
+        "offset": 7.0
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": 0.2,
+        "merge": false,
+        "body": "Photo"
+      }
+    }
+  ]
+}

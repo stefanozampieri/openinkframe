@@ -1,0 +1,29 @@
+# secrets & machine-local config (copy eink_frame/config.h.example to config.h)
+eink_frame/config.h
+
+# runtime data: photos, messages, spotify oauth tokens, state
+server/data/
+
+# generated artifacts
+eink_photo/image.h
+eink_photo/image_preview.png
+__pycache__/
+*.pyc
+
+# local render/test previews
+server/*.png
+
+# server-only: secrets and the python env live next to the checkout
+env
+venv/
+
+# local credentials
+*.local.txt
+
+# private deployment notes
+*.local.md
+
+# OTA signing key and signed builds
+*.local.pem
+firmware_out/
+build/

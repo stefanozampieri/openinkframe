@@ -1,0 +1,608 @@
+{
+  "cadai": 1,
+  "name": "DriverBoard",
+  "units": "mm",
+  "created": "2026-12-08T00:26:57+00:00",
+  "modified": "2026-12-14T21:29:40+00:00",
+  "rollback": null,
+  "params": {
+    "BW": 41.23,
+    "BL": 80,
+    "BT": 1.6
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c5",
+      "kind": "body",
+      "text": "Seeed XIAO ePaper Display Board EE02 (SKU 100067144). Outline, holes and connector positions read from Seeed's KiCad files (EE02 V1.0, 2025-12-02). 80 x 41.2 x 1.6 mm, four holes dia 2.5 on a 36.2 x 74.9 pattern, 7 mm tall overall with components. Component side is +Z.",
+      "anchor": {
+        "body": "Board",
+        "center": [
+          20.615,
+          40.0,
+          0.8
+        ],
+        "volume": 5214.794
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [
+        "critical"
+      ],
+      "created": "2026-12-08T00:35:33+00:00"
+    },
+    {
+      "id": "c6",
+      "kind": "body",
+      "text": "J1: 60-pin 0.5 mm FPC connector for the panel, on the +X edge",
+      "anchor": {
+        "body": "FpcConnector",
+        "center": [
+          36.0,
+          23.24,
+          2.6
+        ],
+        "volume": 328.3
+      },
+      "feature": "Boss-Extrude2",
+      "tags": [],
+      "created": "2026-12-08T00:35:33+00:00"
+    },
+    {
+      "id": "c7",
+      "kind": "body",
+      "text": "J3: JST PH 2.0 mm 2-pin battery connector, beside the notch in the +Y edge",
+      "anchor": {
+        "body": "BatteryConnector",
+        "center": [
+          28.26,
+          72.84,
+          4.1
+        ],
+        "volume": 192.625
+      },
+      "feature": "Boss-Extrude3",
+      "tags": [],
+      "created": "2026-12-08T00:35:33+00:00"
+    },
+    {
+      "id": "c8",
+      "kind": "body",
+      "text": "SW1: battery on/off slide switch, actuator out of the -X edge",
+      "anchor": {
+        "body": "PowerSwitch",
+        "center": [
+          3.17,
+          10.34,
+          3.35
+        ],
+        "volume": 110.25
+      },
+      "feature": "Boss-Extrude4",
+      "tags": [],
+      "created": "2026-12-08T00:35:33+00:00"
+    },
+    {
+      "id": "c9",
+      "kind": "body",
+      "text": "SW2 to SW5: side push buttons (reset, refresh, previous, next) out of the -X edge. The XIAO's USB-C also faces -X.",
+      "anchor": {
+        "body": "Buttons",
+        "center": [
+          2.85,
+          34.4,
+          3.5
+        ],
+        "volume": 346.2
+      },
+      "feature": "Boss-Extrude6",
+      "tags": [],
+      "created": "2026-12-08T00:35:33+00:00"
+    },
+    {
+      "id": "c10",
+      "kind": "body",
+      "text": "XIAO ESP32-S3 3-D model from Seeed (the EE02 carries the ESP32-S3 Plus, same outline), placed at the KiCad footprint position",
+      "anchor": {
+        "body": "XIAO",
+        "center": [
+          9.917649,
+          65.6114,
+          3.83
+        ],
+        "volume": 611.484
+      },
+      "feature": "Imported1",
+      "tags": [],
+      "created": "2026-12-08T00:35:34+00:00"
+    },
+    {
+      "id": "c11",
+      "kind": "body",
+      "text": "SW1 slide switch. Knob 2 mm wide (measured by the user 2026-12-14), 1.5 out from the board edge.",
+      "anchor": {
+        "body": "PowerSwitch",
+        "center": [
+          1.71,
+          10.34,
+          3.35
+        ],
+        "volume": 114.75
+      },
+      "feature": "Boss-Extrude4",
+      "tags": [],
+      "created": "2026-12-14T21:29:40+00:00"
+    }
+  ],
+  "body_materials": {
+    "FpcConnector": "part-beige",
+    "BatteryConnector": "part-white",
+    "PowerSwitch": "part-metal",
+    "Buttons": "part-black",
+    "Board": "pcb-black"
+  },
+  "body_mass": {
+    "Board": {
+      "mass": 15.0
+    },
+    "XIAO": {
+      "mass": 0.0
+    }
+  },
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {
+    "fpc": {
+      "pos": [
+        41.23,
+        23.24,
+        1.6
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "back": {
+      "pos": [
+        20.6,
+        40.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "hole_a": {
+      "pos": [
+        2.47,
+        2.54,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "hole_b": {
+      "pos": [
+        38.68,
+        2.54,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "hole_c": {
+      "pos": [
+        2.47,
+        77.44,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "hole_d": {
+      "pos": [
+        38.68,
+        77.44,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    }
+  },
+  "features": [
+    {
+      "id": "f1",
+      "type": "import",
+      "name": "Imported1",
+      "suppressed": false,
+      "params": {
+        "file": "imported/XIAO-ESP32S3.step",
+        "name": "XIAO",
+        "rotate": "90,0,180",
+        "translate": "12.4853,71.7228,1.85"
+      }
+    },
+    {
+      "id": "f2",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": "BW",
+            "h": "BL",
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f19",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": "BT",
+        "merge": false,
+        "body": "Board"
+      }
+    },
+    {
+      "id": "f20",
+      "type": "fillet",
+      "name": "Fillet1",
+      "suppressed": false,
+      "params": {
+        "radius": 2.0,
+        "edges": [
+          "body:Board",
+          "parallel:Z"
+        ]
+      }
+    },
+    {
+      "id": "f21",
+      "type": "hole",
+      "name": "Hole1",
+      "suppressed": false,
+      "params": {
+        "diameter": 2.5,
+        "plane": "Top",
+        "through_all": true,
+        "positions": [
+          [
+            2.47,
+            2.54
+          ],
+          [
+            38.68,
+            2.54
+          ],
+          [
+            2.47,
+            77.44
+          ],
+          [
+            38.68,
+            77.44
+          ]
+        ]
+      }
+    },
+    {
+      "id": "f22",
+      "type": "sketch",
+      "name": "Sketch2",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "circle",
+            "cx": 28.23,
+            "cy": 80.0,
+            "r": 3.2
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f23",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch2",
+        "direction": "normal",
+        "through_all": true,
+        "distance": 10.0
+      }
+    },
+    {
+      "id": "f24",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 36.0,
+            "y": 23.24,
+            "w": 4.9,
+            "h": 33.5,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f25",
+      "type": "extrude",
+      "name": "Boss-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "distance": 2.0,
+        "merge": false,
+        "body": "FpcConnector"
+      }
+    },
+    {
+      "id": "f26",
+      "type": "sketch",
+      "name": "Sketch4",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 28.26,
+            "y": 73.835,
+            "w": 6.7,
+            "h": 7.73,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f27",
+      "type": "extrude",
+      "name": "Boss-Extrude3",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch4",
+        "direction": "normal",
+        "distance": 5.0,
+        "merge": false,
+        "body": "BatteryConnector"
+      }
+    },
+    {
+      "id": "f28",
+      "type": "sketch",
+      "name": "Sketch5",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 3.17,
+            "y": 10.34,
+            "w": 3.5,
+            "h": 9.0,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f29",
+      "type": "extrude",
+      "name": "Boss-Extrude4",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch5",
+        "direction": "normal",
+        "distance": 3.5,
+        "merge": false,
+        "body": "PowerSwitch"
+      }
+    },
+    {
+      "id": "f30",
+      "type": "sketch",
+      "name": "Sketch6",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": -0.75,
+            "y": 10.34,
+            "w": 1.5,
+            "h": 2.0,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f31",
+      "type": "extrude",
+      "name": "Boss-Extrude5",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch6",
+        "direction": "normal",
+        "distance": 1.5,
+        "bodies": [
+          "PowerSwitch"
+        ]
+      }
+    },
+    {
+      "id": "f32",
+      "type": "sketch",
+      "name": "Sketch7",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 4.05,
+            "y": 20.4,
+            "w": 4.5,
+            "h": 4.5,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 4.05,
+            "y": 29.74,
+            "w": 4.5,
+            "h": 4.5,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 4.05,
+            "y": 39.07,
+            "w": 4.5,
+            "h": 4.5,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 4.05,
+            "y": 48.4,
+            "w": 4.5,
+            "h": 4.5,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f33",
+      "type": "extrude",
+      "name": "Boss-Extrude6",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch7",
+        "direction": "normal",
+        "distance": 3.8,
+        "merge": false,
+        "body": "Buttons"
+      }
+    },
+    {
+      "id": "f34",
+      "type": "sketch",
+      "name": "Sketch8",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.6,
+            "y": 20.4,
+            "w": 2.4,
+            "h": 2.0,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 0.6,
+            "y": 29.74,
+            "w": 2.4,
+            "h": 2.0,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 0.6,
+            "y": 39.07,
+            "w": 2.4,
+            "h": 2.0,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 0.6,
+            "y": 48.4,
+            "w": 2.4,
+            "h": 2.0,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f35",
+      "type": "extrude",
+      "name": "Boss-Extrude7",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch8",
+        "direction": "normal",
+        "distance": 2.0,
+        "bodies": [
+          "Buttons"
+        ]
+      }
+    },
+    {
+      "id": "f36",
+      "type": "combine",
+      "name": "Combine1",
+      "suppressed": false,
+      "params": {
+        "op": "add",
+        "bodies": [
+          "PowerSwitch",
+          "Body1"
+        ],
+        "name": "PowerSwitch"
+      }
+    }
+  ]
+}

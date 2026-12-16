@@ -1,0 +1,17 @@
+# systemd template: one instance per frame.
+#   /etc/gift-frame/<name>.env   (see env.example)
+#   systemctl enable --now gift-frame@<name>
+[Unit]
+Description=Gift frame server (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=giftframe
+WorkingDirectory=/opt/gift-frame/server
+EnvironmentFile=/etc/gift-frame/%i.env
+ExecStart=/opt/gift-frame/venv/bin/uvicorn app:app --host 127.0.0.1 --port ${PORT}
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

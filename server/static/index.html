@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5ead8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Frame">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23c67139'/%3E%3Crect x='17' y='11' width='30' height='42' rx='7' fill='none' stroke='%23f5ead8' stroke-width='5'/%3E%3Cpath d='M32 40 24.5 32.5A5.3 5.3 0 0 1 32 25a5.3 5.3 0 0 1 7.5 7.5z' fill='%23f5ead8'/%3E%3C/svg%3E">
+<title>Gift Frame</title>
+<script>
+// apply the last used colour theme before first paint (no flash of the default)
+try { var t = JSON.parse(localStorage.getItem('gf-theme'));
+  if (t) { var r = document.documentElement.style;
+    r.setProperty('--color-accent', t.accent); r.setProperty('--color-accent-2', t.accent2); }
+} catch (e) {}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caprasimo:wght@400&family=Figtree:wght@400;600;700&display=swap');
+
+:root {
+  --color-bg: #f5ead8; --color-surface: #ebddc5; --color-text: #201e1d;
+  --color-accent: #c67139; --color-accent-2: #7a8a5e;
+  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+  --color-neutral-100: #f9f4ed; --color-neutral-200: #eee7db; --color-neutral-300: #dcd3c4;
+  --color-neutral-400: #c0b6a5; --color-neutral-600: #82796a; --color-neutral-700: #645c50;
+  --color-neutral-800: #474238; --color-neutral-900: #2e2b25;
+  /* every shade follows the two theme colours above (set from Settings) */
+  --color-accent-100: color-mix(in srgb, var(--color-accent) 9%, #fff);
+  --color-accent-200: color-mix(in srgb, var(--color-accent) 23%, #fff);
+  --color-accent-400: color-mix(in srgb, var(--color-accent) 62%, #fff);
+  --color-accent-600: color-mix(in srgb, var(--color-accent) 88%, #000);
+  --color-accent-700: color-mix(in srgb, var(--color-accent) 70%, #000);
+  --color-accent-800: color-mix(in srgb, var(--color-accent) 50%, #000);
+  --color-accent-2-100: color-mix(in srgb, var(--color-accent-2) 13%, #fff);
+  --color-accent-2-200: color-mix(in srgb, var(--color-accent-2) 28%, #fff);
+  --color-accent-2-300: color-mix(in srgb, var(--color-accent-2) 46%, #fff);
+  --color-accent-2-500: color-mix(in srgb, var(--color-accent-2) 88%, #fff);
+  --color-accent-2-600: color-mix(in srgb, var(--color-accent-2) 90%, #000);
+  --color-accent-2-800: color-mix(in srgb, var(--color-accent-2) 48%, #000);
+  --font-heading: "Caprasimo", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+  --radius-md: 16px; --radius-lg: 28px;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #2e2b25 14%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, #2e2b25 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #2e2b25 22%, transparent);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--color-bg); color: var(--color-text);
+       font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+h3 { font-family: var(--font-heading); font-weight: 400; letter-spacing: -.015em; margin: 0; }
+button { font-family: var(--font-body); }
+input[type=range] { accent-color: var(--color-accent); }
+input[type=color] { -webkit-appearance: none; appearance: none; padding: 0; border: 0;
+                    background: transparent; cursor: pointer; }
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 1px solid var(--color-neutral-400); border-radius: 999px; }
+
+/* ---- header ---- */
+header { border-bottom: 1px solid var(--color-divider); position: sticky; top: 0;
+         background: var(--color-bg); z-index: 10; }
+.headin { max-width: 1180px; margin: 0 auto; padding: 11px 22px;
+          padding-top: calc(11px + env(safe-area-inset-top));
+          display: flex; align-items: center; gap: 13px; }
+.logo { width: 38px; height: 38px; border-radius: 12px; background: var(--color-accent);
+        display: grid; place-items: center; flex: none; box-shadow: var(--shadow-sm);
+        transition: background .25s; }
+.brandcol { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brandcol b { font-family: var(--font-heading); font-weight: 400; font-size: 18px; letter-spacing: -.015em; }
+.brandcol span { font-size: 11.5px; color: var(--color-neutral-600); white-space: nowrap;
+                 overflow: hidden; text-overflow: ellipsis; }
+.headright { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.statuspill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px;
+              border-radius: 999px; background: var(--color-accent-2-200);
+              color: var(--color-accent-2-800); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.statuspill i { width: 7px; height: 7px; border-radius: 999px; background: var(--color-accent-2-600);
+                display: block; font-style: normal; }
+.gear { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--color-divider);
+        background: var(--color-neutral-100); color: var(--color-text);
+        display: grid; place-items: center; cursor: pointer; }
+.gear:hover { background: var(--color-neutral-200); }
+
+/* ---- layout ---- */
+main { width: 100%; max-width: 1180px; margin: 0 auto; padding: 16px 22px 26px;
+       display: flex; gap: 26px; align-items: flex-start; }
+.stage { flex: 0 1 clamp(210px, 32vw, 420px); min-width: 0; display: flex;
+         flex-direction: column; align-items: center; gap: 10px;
+         position: sticky; top: 80px; isolation: isolate; }
+/* soft wash of the theme colour behind the frame */
+.stage::before { content: ""; position: absolute; z-index: -1; inset: -6% -14% 8%;
+                 background: radial-gradient(closest-side,
+                   color-mix(in srgb, var(--color-accent) 26%, transparent), transparent);
+                 filter: blur(18px); pointer-events: none; }
+.bezel { width: 100%; aspect-ratio: 3/4; padding: 13px; border-radius: 32px;
+         background: linear-gradient(160deg, var(--color-neutral-200), var(--color-neutral-300) 55%,
+                                     var(--color-neutral-400));
+         box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.7); }
+.screen { position: relative; height: 100%; width: 100%; border-radius: 19px;
+          overflow: hidden; background: #fff;
+          box-shadow: 0 0 0 1px color-mix(in srgb, #2e2b25 18%, transparent),
+                      inset 0 2px 6px color-mix(in srgb, #2e2b25 14%, transparent); }
+.screen canvas, .screen img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.screen canvas { touch-action: none; cursor: crosshair; background: #fff; }
+.screen img { object-fit: cover; }
+.caption { margin: 0; font-size: 12px; line-height: 1.45; color: var(--color-neutral-700);
+           text-align: center; max-width: 380px; }
+
+.panel { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 13px; }
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.modebtn { display: flex; flex-direction: column; align-items: center; justify-content: center;
+           gap: 6px; padding: 13px 4px; border-radius: 20px; cursor: pointer;
+           background: var(--color-neutral-100); border: 1.5px solid var(--color-divider);
+           color: var(--color-neutral-800); transition: background .15s, border-color .15s; }
+.modebtn:hover { border-color: var(--color-accent-400); }
+.modebtn.on { background: var(--color-accent-200); border-color: var(--color-accent);
+              color: var(--color-accent-800); box-shadow: var(--shadow-sm); }
+.modebtn span { font-size: 12.5px; font-weight: 600; }
+
+.panelcard { background: var(--color-neutral-100); border: 1px solid var(--color-divider);
+             border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+             padding: 17px 18px 19px; display: flex; flex-direction: column; gap: 14px; }
+.paneltop { display: flex; align-items: baseline; gap: 10px; }
+.paneltop h3 { font-size: 20px; }
+.paneltop span { margin-left: auto; font-size: 12px; color: var(--color-neutral-600); }
+section[hidden] { display: none; }
+
+/* ---- draw tools ---- */
+.toolrow { display: flex; gap: 7px; flex-wrap: wrap; }
+.tbtn { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center;
+        cursor: pointer; background: #fff; color: var(--color-text);
+        border: 1px solid var(--color-divider); }
+.tbtn:hover { background: var(--color-neutral-200); }
+.tbtn.on { background: var(--color-accent); color: var(--color-bg); border-color: var(--color-accent); }
+.tbtn.on2 { background: var(--color-accent-2-500); color: #fff; border-color: var(--color-accent-2-600); }
+.spacer { flex: 1; }
+.swrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sw { width: 34px; height: 34px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--color-neutral-400); padding: 0; }
+.sw.on { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.vsep { width: 1px; height: 26px; background: var(--color-divider); margin: 0 3px; }
+.customwrap { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+              cursor: pointer;
+              background: conic-gradient(#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000); }
+.customwrap.on { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.customwrap input { width: 34px; height: 34px; border-radius: 999px; display: block; }
+.inkchip { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px;
+           border-radius: 999px; background: var(--color-neutral-200); }
+.inkchip i { display: block; width: 22px; height: 22px; border-radius: 999px;
+             border: 1px solid var(--color-neutral-400); font-style: normal; }
+.inkchip span { font-size: 11.5px; font-weight: 600; color: var(--color-neutral-800); white-space: nowrap; }
+.nibrow { display: flex; align-items: center; gap: 10px; }
+.nibrow label { font-size: 12px; color: var(--color-neutral-600); font-weight: 600; }
+.nibrow input { flex: 1; height: 26px; }
+.nibpre { width: 32px; height: 32px; border-radius: 999px; background: var(--color-neutral-200);
+          display: grid; place-items: center; flex: none; }
+.nibpre i { display: block; border-radius: 999px; background: var(--color-text); font-style: normal; }
+.textinput { width: 100%; font-size: 16px; padding: 12px 16px; border-radius: 999px;
+             border: 1px solid var(--color-divider); background: #fff; color: var(--color-text);
+             font-family: var(--font-body); }
+.stickers { display: flex; gap: 4px; overflow-x: auto; padding: 2px 0;
+            -webkit-overflow-scrolling: touch; }
+.stickers button { flex: none; border: 0; cursor: pointer; font-size: 23px; padding: 5px 7px;
+                   border-radius: 14px; background: transparent; }
+.stickers button.on { background: var(--color-accent-200); }
+
+/* ---- photos ---- */
+.phgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 9px; }
+.ph { position: relative; aspect-ratio: 3/4; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--color-divider); cursor: pointer; background: var(--color-neutral-200); }
+.ph.cur { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph .onframe { position: absolute; left: 7px; bottom: 7px; padding: 3px 9px; border-radius: 999px;
+               background: var(--color-accent); color: var(--color-bg); font-size: 9.5px;
+               font-weight: 700; letter-spacing: .06em; }
+.ph .rm { position: absolute; top: 6px; right: 6px; width: 25px; height: 25px; border-radius: 999px;
+          border: 0; background: rgba(32,30,29,.6); color: #fff; display: grid;
+          place-items: center; cursor: pointer; }
+.ph .dl { position: absolute; bottom: 6px; right: 6px; width: 25px; height: 25px; border-radius: 999px;
+          border: 0; background: rgba(32,30,29,.6); color: #fff; display: grid;
+          place-items: center; cursor: pointer; }
+.addtile { aspect-ratio: 3/4; border-radius: 18px; border: 2px dashed var(--color-neutral-400);
+           background: transparent; color: var(--color-neutral-700); display: flex;
+           flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+           cursor: pointer; font-size: 11.5px; font-weight: 600; }
+.addtile:hover { border-color: var(--color-accent); color: var(--color-accent-700); }
+.shufflerow { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.shufflerow b { font-size: 14px; font-weight: 600; }
+.toggle { width: 50px; height: 30px; border-radius: 999px; border: 0; cursor: pointer;
+          padding: 3px; display: flex; justify-content: flex-start;
+          background: var(--color-neutral-300); transition: background .15s; }
+.toggle.on { justify-content: flex-end; background: var(--color-accent-2-500); }
+.toggle i { display: block; width: 24px; height: 24px; border-radius: 999px; background: #fff;
+            box-shadow: var(--shadow-sm); }
+.pillselect { font-size: 16px; padding: 10px 15px; border-radius: 999px;
+              border: 1px solid var(--color-divider); background: #fff; color: var(--color-text);
+              font-family: var(--font-body); cursor: pointer; }
+.hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--color-neutral-700); }
+.warn { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--color-accent-700); }
+
+/* ---- music ---- */
+.musicstate { display: flex; align-items: center; gap: 12px; padding: 13px 15px;
+              border-radius: var(--radius-md); background: var(--color-accent-2-100);
+              border: 1px solid var(--color-accent-2-300); }
+.musicstate .dot { width: 32px; height: 32px; border-radius: 999px;
+                   background: var(--color-accent-2-500); display: grid; place-items: center;
+                   flex: none; color: #fff; }
+.musicstate .lines { display: flex; flex-direction: column; line-height: 1.25; }
+.musicstate .lines b { font-size: 14px; font-weight: 700; }
+.musicstate .lines span { font-size: 12.5px; color: var(--color-neutral-700); }
+.pillbtn { padding: 11px 20px; border-radius: 999px; border: 1px solid var(--color-divider);
+           background: #fff; color: var(--color-text); font-family: var(--font-heading);
+           font-size: 14px; cursor: pointer; }
+.pillbtn:hover { background: var(--color-neutral-200); }
+.stylechip.on { background: var(--color-accent-200); border-color: var(--color-accent);
+                color: var(--color-accent-800); }
+.ghostbtn { padding: 11px 20px; border-radius: 999px; border: 1px solid transparent;
+            background: transparent; color: var(--color-accent-700);
+            font-family: var(--font-heading); font-size: 14px; cursor: pointer; }
+.ghostbtn:hover { background: var(--color-accent-100); }
+
+/* ---- widgets ---- */
+.wlist { display: flex; flex-direction: column; gap: 7px; }
+.wrow { display: flex; align-items: center; gap: 9px; padding: 7px 9px 7px 14px;
+        border-radius: 999px; border: 1px solid var(--color-divider); background: #fff; }
+.wrow .grip { color: var(--color-neutral-600); display: grid; place-items: center; flex: none; }
+.wrow .wname { flex: 1; font-size: 13.5px; font-weight: 600; min-width: 0;
+               overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sizepill { padding: 5px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+            cursor: pointer; background: var(--color-neutral-200); color: var(--color-neutral-800);
+            border: 1px solid transparent; }
+.sizepill.banner { background: var(--color-accent-200); color: var(--color-accent-800);
+                   border-color: var(--color-accent-400); }
+.mini { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--color-divider);
+        background: var(--color-neutral-100); color: var(--color-text); display: grid;
+        place-items: center; cursor: pointer; flex: none; }
+.mini:hover { background: var(--color-neutral-200); }
+.mini.rm { border-color: transparent; background: transparent; color: var(--color-neutral-600); }
+.mini.rm:hover { background: var(--color-accent-100); color: var(--color-accent-700); }
+.addrow { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+
+/* ---- send ---- */
+.sendrow { display: flex; justify-content: flex-end; }
+.sendbtn { display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+           padding: 15px 28px; border-radius: 999px; border: 0; background: var(--color-accent);
+           color: var(--color-bg); font-family: var(--font-heading); font-size: 15.5px;
+           cursor: pointer; box-shadow: var(--shadow-md); white-space: nowrap; }
+.sendbtn:hover { background: var(--color-accent-600); }
+.sendbtn:active { background: var(--color-accent-700); }
+.sendbtn:disabled { opacity: .55; }
+
+/* ---- toast & sheet ---- */
+#toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 60;
+         transform: translateX(-50%) translateY(140px);
+         transition: transform .28s cubic-bezier(.2,.8,.3,1);
+         background: var(--color-neutral-900); color: var(--color-neutral-100);
+         padding: 12px 22px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+         box-shadow: var(--shadow-lg); max-width: 86vw; text-align: center; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.backdrop { position: fixed; inset: 0; z-index: 40; display: none; place-items: center;
+            padding: 22px; background: color-mix(in srgb, var(--color-neutral-900) 34%, transparent); }
+.backdrop.open { display: grid; }
+.sheet { position: relative; width: min(430px, 100%); display: flex; flex-direction: column;
+         gap: 15px; background: var(--color-neutral-100); border-radius: var(--radius-lg);
+         padding: 22px; box-shadow: var(--shadow-lg);
+         max-height: calc(100dvh - 44px); overflow-y: auto; overscroll-behavior: contain; }
+.sheet h3 { font-size: 23px; }
+.sheet label { display: flex; flex-direction: column; gap: 7px; font-size: 13px;
+               font-weight: 700; color: var(--color-neutral-700); }
+.framefacts { display: flex; flex-direction: column; gap: 5px; padding: 13px 15px;
+              border-radius: var(--radius-md); background: var(--color-neutral-200); }
+.framefacts b { font-size: 11.5px; font-weight: 700; letter-spacing: .08em;
+                text-transform: uppercase; color: var(--color-neutral-700); }
+.framefacts span { font-size: 13px; line-height: 1.5; color: var(--color-neutral-800); }
+
+/* ---- colour themes ---- */
+.accentrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.accentrow button { width: 42px; height: 42px; border-radius: 999px; cursor: pointer; padding: 0;
+                    border: 2px solid var(--color-neutral-100);
+                    box-shadow: 0 0 0 1px var(--color-neutral-400); }
+.accentrow button.on { box-shadow: 0 0 0 3px var(--color-text); }
+
+/* ---- calendar & art ---- */
+.seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px;
+       background: var(--color-neutral-200); }
+.seg button { border: 0; background: transparent; cursor: pointer; padding: 9px 20px;
+              border-radius: 999px; font-size: 13.5px; font-weight: 600;
+              color: var(--color-neutral-700); font-family: var(--font-body); }
+.seg button.on { background: var(--color-accent); color: var(--color-bg); }
+.artbox { display: flex; flex-direction: column; gap: 10px; padding: 14px 15px;
+          border-radius: var(--radius-md); background: var(--color-accent-2-100);
+          border: 1px solid var(--color-accent-2-300); }
+.artnow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+          padding-top: 2px; }
+.artnow .lines { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.artnow .lines b { font-size: 13.5px; font-weight: 700; }
+.artnow .lines span { font-size: 12px; color: var(--color-neutral-700); }
+.artnow .ghostbtn { margin-left: auto; }
+.helpblock strong { font-weight: 700; }
+.helpblock span { display: block; }
+details.more { border-top: 1px solid var(--color-divider); padding-top: 13px; }
+details.more summary { cursor: pointer; font-size: 13px; font-weight: 700;
+                       color: var(--color-neutral-700); }
+details.more > *:not(summary) { margin-top: 13px; }
+.calrow { display: flex; align-items: center; gap: 10px; padding: 6px 12px;
+          border-radius: 999px; border: 1px solid var(--color-divider); background: #fff; }
+.calrow span { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600;
+               overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- birthday ---- */
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+#confetti i { position: absolute; top: -24px; display: block; border-radius: 2px;
+              animation: confetti-fall linear forwards; }
+@keyframes confetti-fall {
+  to { transform: translateY(106vh) rotate(720deg); opacity: .65; }
+}
+@media (prefers-reduced-motion: reduce) { #confetti { display: none; } }
+
+/* ---- phone ---- */
+@media (max-width: 880px) {
+  main { flex-direction: column; align-items: stretch; padding: 14px 14px 30px; gap: 16px; }
+  .stage { position: relative; top: auto; flex: none; width: 100%; }
+  .stage::before { inset: -3% 0 6%; }
+  .bezel { width: min(72vw, 320px); margin: 0 auto; }
+  .panel { flex: none; }
+  .brandcol span { display: none; }
+  .statuspill { font-size: 11px; padding: 5px 10px; }
+}
+</style>
+</head>
+<body>
+
+<header><div class="headin">
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="17" y="11" width="30" height="42" rx="7" fill="none" stroke="#f5ead8" stroke-width="5"/><path d="M32 40 24.5 32.5A5.3 5.3 0 0 1 32 25a5.3 5.3 0 0 1 7.5 7.5z" fill="#f5ead8"/></svg>
+  </div>
+  <div class="brandcol">
+    <b>Gift Frame</b>
+    <span id="tagline" hidden></span>
+  </div>
+  <div class="headright">
+    <span class="statuspill"><i></i><span id="statusline">connecting…</span></span>
+    <button class="gear" id="gearbtn" title="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<main>
+  <section class="stage">
+    <div class="bezel"><div class="screen">
+      <canvas id="pad" width="1200" height="1600"></canvas>
+      <img id="stageimg" alt="what the frame shows" hidden>
+    </div></div>
+    <p class="caption" id="caption"></p>
+  </section>
+
+  <section class="panel">
+    <div class="modes" id="modes">
+      <button class="modebtn" data-m="dashboard">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
+        <span>Today</span></button>
+      <button class="modebtn" data-m="spotify">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Music</span></button>
+      <button class="modebtn on" data-m="message">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Draw</span></button>
+      <button class="modebtn" data-m="photo">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+        <span>Photo</span></button>
+      <button class="modebtn" data-m="calendar">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 2.5v5"/><path d="M16 2.5v5"/><path d="M3 11h18"/></svg>
+        <span>Days</span></button>
+    </div>
+
+    <div class="panelcard">
+      <div class="paneltop"><h3 id="paneltitle"></h3><span id="panelhint"></span></div>
+
+      <section id="p-message">
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <div class="toolrow" id="tools">
+            <button class="tbtn on" data-tool="pen" title="Draw"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+            <button class="tbtn" data-tool="line" title="Line"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M5 19 19 5"/></svg></button>
+            <button class="tbtn" data-tool="rect" title="Rectangle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/></svg></button>
+            <button class="tbtn" data-tool="ellipse" title="Circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75"><circle cx="12" cy="12" r="8.5"/></svg></button>
+            <button class="tbtn" data-tool="text" title="Text"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4.5h16V7"/><path d="M12 4.5V20"/><path d="M9 20h6"/></svg></button>
+            <button class="tbtn" data-tool="sticker" title="Sticker"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><path d="M9 9.5h.01"/><path d="M15 9.5h.01"/></svg></button>
+            <button class="tbtn" id="filltoggle" title="Fill shapes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 18 9.2a8.5 8.5 0 1 1-12 0Z"/></svg></button>
+            <span class="spacer"></span>
+            <button class="tbtn" id="undo" title="Undo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button class="tbtn" id="clear" title="Start over"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M18.5 6 17.5 20h-11L5.5 6"/></svg></button>
+          </div>
+
+          <div class="swrow" id="swatches">
+            <button class="sw on" data-c="#000000" style="background:#000"></button>
+            <button class="sw" data-c="#ffffff" style="background:#fff"></button>
+            <button class="sw" data-c="#ff0000" style="background:#f00"></button>
+            <button class="sw" data-c="#00ff00" style="background:#0f0"></button>
+            <button class="sw" data-c="#0000ff" style="background:#00f"></button>
+            <button class="sw" data-c="#ffff00" style="background:#ff0"></button>
+            <span class="vsep"></span>
+            <label class="customwrap" id="customwrap" title="Any color you like">
+              <input type="color" id="custom" value="#c67139">
+            </label>
+            <div class="inkchip"><i id="inkdot" style="background:#000"></i><span id="inknote">pure black</span></div>
+          </div>
+
+          <div class="nibrow">
+            <label>Nib</label>
+            <input type="range" id="size" min="1" max="10" value="3">
+            <span class="nibpre"><i id="nibdot" style="width:9px;height:9px"></i></span>
+          </div>
+
+          <input class="textinput" id="textinput" hidden
+                 placeholder="Type your words, then tap the frame to place them">
+          <div class="stickers" id="stickers" hidden></div>
+        </div>
+      </section>
+
+      <section id="p-photo" hidden>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="artbox">
+            <div class="shufflerow">
+              <button class="toggle" id="artmode"><i></i></button>
+              <b>Museum artwork</b>
+              <select class="pillselect" id="artmin">
+                <option value="30">a new one every 30 min</option>
+                <option value="60">a new one every hour</option>
+                <option value="180">every 3 hours</option>
+                <option value="360">every 6 hours</option>
+                <option value="1440">one a day</option>
+              </select>
+            </div>
+            <p class="hint" id="arthint"></p>
+            <div class="artnow" id="artnow" hidden>
+              <div class="lines"><b id="arttitle"></b><span id="artmeta"></span></div>
+              <button class="ghostbtn" id="artnext">Another one</button>
+            </div>
+          </div>
+          <div class="phgrid" id="phgrid"></div>
+          <input type="file" id="file" accept="image/*" hidden>
+          <div class="shufflerow">
+            <button class="toggle" id="rotate"><i></i></button>
+            <b>Shuffle through them</b>
+            <select class="pillselect" id="rotmin">
+              <option value="15">every 15 min</option><option value="30">every 30 min</option>
+              <option value="60">every hour</option><option value="180">every 3 hours</option>
+              <option value="360">every 6 hours</option><option value="1440">once a day</option>
+            </select>
+          </div>
+          <p class="hint" id="rotatehint"></p>
+        </div>
+      </section>
+
+      <section id="p-calendar" hidden>
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <div class="musicstate">
+            <span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 2.5v5"/><path d="M16 2.5v5"/><path d="M3 11h18"/></svg></span>
+            <div class="lines"><b id="calline">checking…</b><span id="calnext"></span></div>
+          </div>
+          <div class="shufflerow">
+            <span style="font-size:13px;font-weight:700;color:var(--color-neutral-700)">Show</span>
+            <div class="seg" id="calview">
+              <button data-v="day">Just today</button>
+              <button data-v="week">The whole week</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="pillbtn" id="calconnect">Connect a calendar</button>
+            <button class="ghostbtn" id="calrefresh" hidden>Check for changes</button>
+          </div>
+          <p class="hint" id="calhint"></p>
+        </div>
+      </section>
+
+      <section id="p-spotify" hidden>
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <div class="musicstate">
+            <span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <div class="lines"><b id="spline">checking…</b>
+              <span>the frame shows whatever this account plays</span></div>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="pillbtn" id="spconnect">Connect account</button>
+            <button class="ghostbtn" id="spdisconnect" hidden>Disconnect</button>
+          </div>
+          <p class="hint">Signing in as someone else? Disconnect first, then use a private
+          window so the old account doesn't slip back in.</p>
+        </div>
+      </section>
+
+      <section id="p-dashboard" hidden>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div class="addrow" id="stylerow">
+            <span style="font-size:13px;font-weight:700;color:var(--color-neutral-700)">Style</span>
+            <button class="pillbtn stylechip" data-s="warm">🔥 Warm</button>
+            <button class="pillbtn stylechip" data-s="technical">📐 Technical</button>
+            <button class="pillbtn stylechip" data-s="chill">🌿 Chill</button>
+          </div>
+          <div class="wlist" id="wlist"></div>
+          <p class="warn" id="toomany" hidden>That's more than one screenful — anything past five rows won't be drawn.</p>
+          <div class="addrow">
+            <select class="pillselect" id="waddsel"></select>
+            <button class="pillbtn" id="wadd">＋ Add</button>
+          </div>
+          <p class="hint">A <b>tile</b> takes half a row, a <b>banner</b> the whole width.
+          Two columns, five rows. Changes save themselves.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="sendrow">
+      <button class="sendbtn" id="send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+        <span id="sendlabel">Send to the frame</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<div class="backdrop" id="backdrop">
+  <div class="sheet">
+    <div style="display:flex;align-items:center;gap:12px">
+      <h3>Settings</h3>
+      <button class="gear" id="sheetclose" style="margin-left:auto">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <label>Name
+      <input class="textinput" id="owner" placeholder="Who the frame belongs to">
+    </label>
+    <label>Line under the name
+      <input class="textinput" id="taglinein" maxlength="60" placeholder="e.g. living room · anyone nearby can post">
+    </label>
+    <label>Colour
+      <div class="accentrow" id="accentrow"></div>
+    </label>
+    <label>Weather city
+      <input class="textinput" id="city">
+    </label>
+    <label>Apple ID
+      <input class="textinput" id="appleuser" placeholder="name@icloud.com"
+             autocomplete="username" autocapitalize="off" spellcheck="false">
+    </label>
+    <label>App-specific password
+      <input class="textinput" id="applepw" type="password" placeholder="xxxx-xxxx-xxxx-xxxx"
+             autocomplete="current-password" autocapitalize="off" spellcheck="false">
+    </label>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+      <button class="pillbtn" id="appleconnect">Connect</button>
+      <button class="ghostbtn" id="appledisconnect" hidden>Disconnect</button>
+    </div>
+    <p class="hint" id="appleresult"></p>
+    <div class="wlist" id="callist" hidden></div>
+    <div class="framefacts helpblock">
+      <b>App-specific password</b>
+      <span>account.apple.com → Sign-In and Security →
+      <strong>App-Specific Passwords</strong> → make one for "Frame".
+      Two-factor has to be on.</span>
+      <span>This stays private: nothing is published, and the frame reads the
+      calendar over an authenticated connection. That password can't be used
+      to sign in to the Apple ID or set up a device, and you can revoke it on
+      its own at any time. The normal Apple ID password will not work here.</span>
+    </div>
+    <details class="more">
+      <summary>Or use a public link instead</summary>
+      <label>Calendar link
+        <input class="textinput" id="icsurl" placeholder="webcal://… or https://…">
+      </label>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+        <button class="pillbtn" id="caltest">Check this link</button>
+        <button class="ghostbtn" id="calclear" hidden>Disconnect</button>
+      </div>
+      <p class="hint" id="calresult"></p>
+      <div class="framefacts helpblock">
+        <b>Getting the link</b>
+        <span><strong>iPhone:</strong> Calendar → Calendars → tap the ⓘ next to
+        a calendar → turn on <strong>Public Calendar</strong> → Share Link.</span>
+        <span>Anyone holding that link can read the calendar, and Apple can take
+        ~15 minutes to publish an edit. Google and Outlook "ICS / secret
+        address" links work here too. The Apple ID above is the private option.</span>
+      </div>
+    </details>
+    <div class="framefacts">
+      <b>The frame</b>
+      <span>13.3" e-ink · 1200 × 1600 · six inks. Every change takes about 40 seconds
+      to settle. Long-press any button on the frame for a QR code that lets anyone
+      nearby open this app.</span>
+    </div>
+    <button class="sendbtn" id="savesettings" style="justify-content:center">Save</button>
+  </div>
+</div>
+
+<script>
+const token = new URLSearchParams(location.search).get('token') || '';
+const api = (p) => p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+
+const INKS = [
+  { hex: '#000000', name: 'black' }, { hex: '#ffffff', name: 'white' },
+  { hex: '#ff0000', name: 'red' }, { hex: '#00ff00', name: 'green' },
+  { hex: '#0000ff', name: 'blue' }, { hex: '#ffff00', name: 'yellow' }];
+const STICKERS = ['❤️','🥰','😘','😍','😊','😂','🎉','🎂','🌸','🌷','🌞','🌈','⭐','🔥','🍕','☕','🍷','🐱','🐶','🦋','💌','💐','✨','🎵'];
+const WIDGET_NAMES = { greeting:'Greeting', date:'Date', temp_gauge:'Temperature',
+  uv:'UV index', dayparts:'Day forecast', wind:'Wind', moon:'Moon phase',
+  sun:'Sunrise & sunset', news:'News' };
+const TITLES = { dashboard:'Today at a glance', spotify:'Music', message:'Put something on the frame', photo:'Photos', calendar:'The days ahead' };
+const SENDS = { dashboard:'Show today', spotify:'Show music', message:'Send to the frame', photo:'Show photos', calendar:'Show the calendar' };
+const CAPTIONS = {
+  dashboard: 'The frame redraws every hour and after any change — about 40 seconds of flashing, then it settles.',
+  spotify: 'Whatever plays on the connected account appears here, album art dithered into six inks.',
+  message: 'This is the frame itself, actual shape. Draw straight onto it.',
+  photo: 'Photos are dithered to six inks — warm pictures come out best.',
+  calendar: 'Your calendar, redrawn when something changes. Times follow the frame’s own city.' };
+
+let mode = 'message', tool = 'pen', color = '#000000', size = 3, filled = false;
+let sticker = '❤️', widgets = [], photos = [], photoIndex = 0;
+let calInfo = {}, artOn = false;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function rgb(hex) { return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)]; }
+function nearestInk(hex) {
+  const [r,g,b] = rgb(hex);
+  let best = INKS[0], d = Infinity;
+  for (const ink of INKS) {
+    const [ir,ig,ib] = rgb(ink.hex);
+    const dd = (r-ir)*(r-ir)*.3 + (g-ig)*(g-ig)*.59 + (b-ib)*(b-ib)*.11;
+    if (dd < d) { d = dd; best = ink; }
+  }
+  return best;
+}
+
+/* ---------- stage (left) ---------- */
+const pad = document.getElementById('pad'), ctx = pad.getContext('2d');
+ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.width, pad.height);
+ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+const stageimg = document.getElementById('stageimg');
+
+function refreshStage(delay) {
+  clearTimeout(window._sh);
+  window._sh = setTimeout(() => {
+    if (mode === 'message') return;
+    stageimg.src = api('/api/preview/' + mode + '.png') + '&t=' + Date.now();
+  }, delay || 0);
+}
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.modebtn').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  for (const p of ['message', 'photo', 'spotify', 'dashboard', 'calendar'])
+    document.getElementById('p-' + p).hidden = (p !== m);
+  pad.style.visibility = (m === 'message') ? 'visible' : 'hidden';
+  stageimg.hidden = (m === 'message');
+  document.getElementById('paneltitle').textContent = TITLES[m];
+  document.getElementById('sendlabel').textContent = SENDS[m];
+  document.getElementById('caption').textContent = CAPTIONS[m];
+  if (m !== 'message') refreshStage(0);
+  if (m === 'photo') { loadPhotos(); loadArt(); }
+  if (m === 'spotify') loadSpotify();
+  if (m === 'dashboard') loadWidgets();
+  if (m === 'calendar') loadCalendar();
+  updateHint();
+}
+document.querySelectorAll('.modebtn').forEach(b => b.onclick = () => setMode(b.dataset.m));
+function updateHint() {
+  const el = document.getElementById('panelhint');
+  el.textContent = mode === 'message' ? 'draw, write, stick'
+    : mode === 'photo' ? (artOn ? 'showing art' : photos.length + ' saved')
+    : mode === 'spotify' ? 'connected account'
+    : mode === 'calendar' ? (calInfo.connected ? 'from your calendar' : 'not connected')
+    : 'weather, sun, whatever you like';
+}
+
+/* ---------- draw ---------- */
+const undoStack = [];
+function pushUndo() { if (undoStack.length >= 20) undoStack.shift(); undoStack.push(pad.toDataURL('image/png')); }
+function applyStyle() { ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = size * 4; }
+function drawShape(a, b, c, d) {
+  applyStyle(); ctx.beginPath();
+  if (tool === 'line') { ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+  else if (tool === 'rect') { filled ? ctx.fillRect(a, b, c - a, d - b) : ctx.strokeRect(a, b, c - a, d - b); }
+  else if (tool === 'ellipse') {
+    ctx.ellipse((a + c) / 2, (b + d) / 2, Math.abs(c - a) / 2, Math.abs(d - b) / 2, 0, 0, Math.PI * 2);
+    filled ? ctx.fill() : ctx.stroke();
+  }
+}
+let drawing = false, sx = 0, sy = 0, snap = null;
+const pos = (e) => { const r = pad.getBoundingClientRect();
+  return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; };
+pad.addEventListener('pointerdown', (e) => {
+  if (mode !== 'message') return;
+  e.preventDefault(); pad.setPointerCapture(e.pointerId);
+  const [x, y] = pos(e);
+  if (tool === 'text' || tool === 'sticker') {
+    const content = tool === 'text' ? document.getElementById('textinput').value.trim() : sticker;
+    if (!content) return toast('Type some words first');
+    pushUndo(); applyStyle();
+    ctx.font = 'bold ' + (size * 24) + 'px "Figtree", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(content, x, y); return;
+  }
+  pushUndo(); drawing = true; sx = x; sy = y;
+  if (tool === 'pen') { applyStyle(); ctx.beginPath(); ctx.moveTo(x, y); }
+  else snap = ctx.getImageData(0, 0, pad.width, pad.height);
+});
+pad.addEventListener('pointermove', (e) => {
+  if (!drawing) return; e.preventDefault();
+  const [x, y] = pos(e);
+  if (tool === 'pen') { ctx.lineTo(x, y); ctx.stroke(); }
+  else { ctx.putImageData(snap, 0, 0); drawShape(sx, sy, x, y); }
+});
+window.addEventListener('pointerup', (e) => {
+  if (!drawing) return; drawing = false;
+  if (tool !== 'pen') { const [x, y] = pos(e); ctx.putImageData(snap, 0, 0); drawShape(sx, sy, x, y); snap = null; }
+});
+
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('#tools .tbtn[data-tool]').forEach(x =>
+    x.classList.toggle('on', x.dataset.tool === t));
+  document.getElementById('textinput').hidden = (t !== 'text');
+  document.getElementById('stickers').hidden = (t !== 'sticker');
+  if (t === 'text') document.getElementById('textinput').focus();
+}
+document.querySelectorAll('#tools .tbtn[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+document.getElementById('filltoggle').onclick = (e) => {
+  filled = !filled; e.currentTarget.classList.toggle('on2', filled);
+};
+function setColor(c, custom) {
+  color = c;
+  document.querySelectorAll('#swatches .sw').forEach(x =>
+    x.classList.toggle('on', !custom && x.dataset.c === c));
+  document.getElementById('customwrap').classList.toggle('on', !!custom);
+  const ink = nearestInk(c);
+  document.getElementById('inkdot').style.background = ink.hex;
+  document.getElementById('inknote').textContent =
+    (INKS.some(i => i.hex === c) ? 'pure ' : 'inks as ') + ink.name;
+}
+document.querySelectorAll('#swatches .sw').forEach(s => s.onclick = () => setColor(s.dataset.c, false));
+document.getElementById('custom').oninput = (e) => setColor(e.target.value, true);
+document.getElementById('size').oninput = (e) => {
+  size = +e.target.value;
+  const d = document.getElementById('nibdot');
+  d.style.width = d.style.height = (4 + size * 1.6) + 'px';
+};
+{
+  const wrap = document.getElementById('stickers');
+  STICKERS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.textContent = s; if (!i) b.classList.add('on');
+    b.onclick = () => { sticker = s;
+      wrap.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on'); };
+    wrap.append(b);
+  });
+}
+document.getElementById('undo').onclick = () => {
+  const d = undoStack.pop();
+  if (!d) return toast('Nothing to undo');
+  const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = d;
+};
+document.getElementById('clear').onclick = () => {
+  pushUndo(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.width, pad.height);
+};
+
+/* ---------- photos ---------- */
+async function shrinkPhoto(file) {
+  let img;
+  try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) {
+    img = await new Promise((res, rej) => {
+      const i = new Image(); i.onload = () => res(i); i.onerror = rej;
+      i.src = URL.createObjectURL(file); });
+  }
+  const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+  if (scale === 1 && file.size < 800 * 1024 && /jpe?g|png$/i.test(file.type)) return file;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.85));
+  return new File([blob], (file.name || 'photo').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+}
+async function loadPhotos() {
+  const [st, s] = await Promise.all([
+    (await fetch(api('/api/status'))).json(),
+    (await fetch(api('/api/settings'))).json()]);
+  photos = st.photos; photoIndex = st.photo_index || 0;
+  document.getElementById('rotate').classList.toggle('on', !!s.photo_rotate);
+  document.getElementById('rotmin').value = String(s.photo_interval_min || 60);
+  document.getElementById('rotatehint').textContent = s.photo_rotate
+    ? 'The frame cycles through them. Tap any photo to jump straight to it.'
+    : 'Only the chosen photo shows. Tap another to swap it.';
+  const g = document.getElementById('phgrid');
+  g.innerHTML = '';
+  const current = photos[photoIndex % Math.max(1, photos.length)];
+  photos.forEach(name => {
+    const d = document.createElement('div');
+    d.className = 'ph' + (name === current ? ' cur' : '');
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.src = api('/api/photos/' + encodeURIComponent(name));
+    d.append(img);
+    if (name === current) {
+      const b = document.createElement('span'); b.className = 'onframe';
+      b.textContent = 'ON FRAME'; d.append(b);
+    }
+    const rm = document.createElement('button'); rm.className = 'rm';
+    rm.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>';
+    rm.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm('Remove this photo from the frame? This cannot be undone.')) return;
+      await fetch(api('/api/photos/' + encodeURIComponent(name)), { method: 'DELETE' });
+      toast('Removed'); loadPhotos(); refreshStage(800);
+    };
+    d.append(rm);
+    const dl = document.createElement('button'); dl.className = 'dl';
+    dl.title = 'Save to your photos';
+    dl.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>';
+    dl.onclick = async (e) => {
+      e.stopPropagation();
+      try {
+        const r = await fetch(api('/api/photos/' + encodeURIComponent(name)));
+        if (!r.ok) throw new Error('http ' + r.status);
+        const blob = await r.blob();
+        const fname = name.replace(/^\d{8}-\d{6}-/, '');
+        const file = new File([blob], fname, { type: blob.type || 'image/jpeg' });
+        // the share sheet is how a photo gets into the phone's gallery
+        // ("Save Image" on iOS/Android); desktop falls back to a download
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+        } else {
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = u; a.download = fname; a.click();
+          setTimeout(() => URL.revokeObjectURL(u), 4000);
+          toast('Downloaded');
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;   // closed the sheet
+        toast('Couldn’t save that one');
+      }
+    };
+    d.append(dl);
+    d.onclick = async () => {
+      await fetch(api('/api/photos/select'), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      toast('That one goes on the frame'); loadPhotos(); refreshStage(800);
+    };
+    g.append(d);
+  });
+  const add = document.createElement('button');
+  add.className = 'addtile';
+  add.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Add';
+  add.onclick = () => document.getElementById('file').click();
+  g.append(add);
+  updateHint();
+}
+document.getElementById('file').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  toast('Preparing…');
+  let small; try { small = await shrinkPhoto(f); } catch (err) { small = f; }
+  const fd = new FormData(); fd.append('file', small);
+  toast('Uploading (' + Math.round(small.size / 1024) + ' KB)…');
+  const r = await fetch(api('/api/photos'), { method: 'POST', body: fd });
+  toast(r.ok ? 'Uploaded — it goes live on the frame' : 'Error ' + r.status);
+  e.target.value = '';
+  if (r.ok) { loadPhotos(); refreshStage(800); }
+};
+async function saveRotate() {
+  await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      photo_rotate: document.getElementById('rotate').classList.contains('on'),
+      photo_interval_min: +document.getElementById('rotmin').value }) });
+  toast('Saved');
+  loadPhotos();
+}
+document.getElementById('rotate').onclick = (e) => {
+  e.currentTarget.classList.toggle('on'); saveRotate();
+};
+document.getElementById('rotmin').onchange = saveRotate;
+
+/* ---------- art mode ---------- */
+async function loadArt() {
+  let a;
+  try { a = await (await fetch(api('/api/art/info'))).json(); } catch (e) { return; }
+  artOn = !!a.on;
+  document.getElementById('artmode').classList.toggle('on', artOn);
+  document.getElementById('artmin').value = String(a.interval_min || 60);
+  const now = document.getElementById('artnow');
+  now.hidden = !(artOn && a.art);
+  if (a.art) {
+    document.getElementById('arttitle').textContent = a.art.title;
+    document.getElementById('artmeta').textContent =
+      [a.art.artist, a.art.date].filter(Boolean).join(' · ');
+  }
+  let hint = artOn
+    ? 'The frame shows a public-domain piece from the Art Institute of Chicago '
+      + 'instead of your photos, with the artist and title underneath.'
+    : 'Turn this on and the frame borrows a painting from the Art Institute of '
+      + 'Chicago, swapping it for a new one on a timer.';
+  if (a.error) hint += ' (last attempt: ' + a.error + ')';
+  document.getElementById('arthint').textContent = hint;
+  updateHint();
+}
+async function saveArt(extra) {
+  await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({
+      art_mode: document.getElementById('artmode').classList.contains('on'),
+      art_interval_min: +document.getElementById('artmin').value }, extra || {})) });
+}
+document.getElementById('artmode').onclick = async (e) => {
+  const btn = e.currentTarget;
+  btn.classList.toggle('on');
+  const on = btn.classList.contains('on');
+  await saveArt();
+  if (on) {
+    toast('Finding a piece…');
+    const r = await fetch(api('/api/art/next'), { method: 'POST' });
+    toast(r.ok ? 'Art on the frame' : 'The museum didn\'t answer — it\'ll retry');
+  } else {
+    toast('Back to your photos');
+  }
+  loadArt(); loadPhotos(); refreshStage(600);
+};
+document.getElementById('artmin').onchange = async () => {
+  await saveArt(); toast('Saved'); loadArt();
+};
+document.getElementById('artnext').onclick = async (e) => {
+  e.currentTarget.disabled = true;
+  toast('Finding another…');
+  const r = await fetch(api('/api/art/next'), { method: 'POST' });
+  toast(r.ok ? 'Swapped' : 'The museum didn\'t answer');
+  e.currentTarget.disabled = false;
+  loadArt(); refreshStage(600);
+};
+
+/* ---------- calendar ---------- */
+function setSeg(v) {
+  document.querySelectorAll('#calview button').forEach(b =>
+    b.classList.toggle('on', b.dataset.v === v));
+}
+function renderCalState(c) {
+  const line = document.getElementById('calline');
+  const next = document.getElementById('calnext');
+  if (!c.connected) {
+    line.textContent = 'No calendar connected';
+    next.textContent = 'Add one in Settings and the days show up here.';
+  } else if (c.error) {
+    line.textContent = 'Can’t read that calendar';
+    next.textContent = c.error;
+  } else {
+    const via = c.source === 'caldav' ? (c.account || 'Apple ID') : 'public link';
+    line.textContent = (c.name || 'Connected') + ' · ' + via;
+    next.textContent = c.next
+      ? 'Next: ' + c.next.title + ' — ' + c.next.when
+      : 'Nothing in the next 30 days';
+  }
+  document.getElementById('calconnect').textContent =
+    c.connected ? 'Change calendar' : 'Connect a calendar';
+  document.getElementById('calrefresh').hidden = !c.connected;
+  document.getElementById('calhint').textContent = !c.connected ? ''
+    : c.source === 'caldav'
+      ? 'Private: the frame signs in to iCloud and nothing is published. '
+        + 'New events reach it within a few minutes.'
+      : 'Apple publishes changes on its own schedule, so a new event can take '
+        + 'about 15 minutes to reach the frame.';
+}
+async function loadCalendar() {
+  try {
+    const s = await (await fetch(api('/api/settings'))).json();
+    setSeg(s.cal_view === 'week' ? 'week' : 'day');
+    calInfo = await (await fetch(api('/api/calendar/info'))).json();
+    renderCalState(calInfo);
+  } catch (e) {
+    document.getElementById('calline').textContent = 'offline?';
+  }
+  updateHint();
+}
+document.querySelectorAll('#calview button').forEach(b => b.onclick = async () => {
+  setSeg(b.dataset.v);
+  await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cal_view: b.dataset.v }) });
+  toast('Saved — redrawing');
+  refreshStage(1200);
+});
+document.getElementById('calconnect').onclick = () => {
+  openSettings(true);
+};
+document.getElementById('calrefresh').onclick = async () => {
+  toast('Asking the calendar…');
+  await fetch(api('/api/calendar/refresh'), { method: 'POST' }).catch(() => {});
+  loadCalendar(); refreshStage(900);
+};
+
+/* ---------- music ---------- */
+async function loadSpotify() {
+  const s = await (await fetch(api('/api/spotify/info'))).json();
+  document.getElementById('spline').textContent =
+    !s.configured ? 'Server has no Spotify credentials'
+    : s.connected ? 'Connected as ' + (s.account || '?') : 'Not connected yet';
+  document.getElementById('spconnect').textContent = s.connected ? 'Switch account' : 'Connect account';
+  document.getElementById('spdisconnect').hidden = !s.connected;
+}
+document.getElementById('spconnect').onclick = () => {
+  window.open('/spotify/login?token=' + encodeURIComponent(token), '_blank');
+  toast('Finish the login in the new tab');
+};
+document.getElementById('spdisconnect').onclick = async () => {
+  if (!confirm('Disconnect Spotify? The frame will show a login QR instead.')) return;
+  await fetch(api('/api/spotify/disconnect'), { method: 'POST' });
+  toast('Disconnected'); loadSpotify(); refreshStage(800);
+};
+
+/* ---------- widgets ---------- */
+function slotsUsed(list) {
+  let used = 0, col = 0;
+  for (const w of list) {
+    if (w.size === 'banner') { if (col) { used += 1; col = 0; } used += 2; }
+    else { used += 1; col = 1 - col; }
+  }
+  return used;
+}
+function renderWidgets() {
+  const el = document.getElementById('wlist');
+  el.innerHTML = '';
+  widgets.forEach((w, i) => {
+    const row = document.createElement('div'); row.className = 'wrow';
+    row.innerHTML = '<span class="grip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M4 8h16"/><path d="M4 16h16"/></svg></span>';
+    const name = document.createElement('span');
+    name.className = 'wname'; name.textContent = WIDGET_NAMES[w.type] || w.type;
+    const sz = document.createElement('button');
+    sz.className = 'sizepill' + (w.size === 'banner' ? ' banner' : '');
+    sz.textContent = w.size;
+    sz.onclick = () => { w.size = w.size === 'banner' ? 'tile' : 'banner'; saveWidgets(); };
+    const up = document.createElement('button'); up.className = 'mini';
+    up.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7"/></svg>';
+    up.onclick = () => { if (i) { [widgets[i-1], widgets[i]] = [widgets[i], widgets[i-1]]; saveWidgets(); } };
+    const dn = document.createElement('button'); dn.className = 'mini';
+    dn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+    dn.onclick = () => { if (i < widgets.length-1) { [widgets[i+1], widgets[i]] = [widgets[i], widgets[i+1]]; saveWidgets(); } };
+    const rm = document.createElement('button'); rm.className = 'mini rm';
+    rm.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>';
+    rm.onclick = () => { widgets.splice(i, 1); saveWidgets(); };
+    row.append(name, sz, up, dn, rm);
+    el.append(row);
+  });
+  document.getElementById('toomany').hidden = slotsUsed(widgets) <= 10;
+}
+async function saveWidgets() {
+  renderWidgets();
+  await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ widgets }) });
+  toast('Layout saved');
+  refreshStage(1500);
+}
+document.querySelectorAll('.stylechip').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.stylechip').forEach(x => x.classList.toggle('on', x === b));
+  await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dash_style: b.dataset.s }) });
+  toast('Style saved — redrawing');
+  refreshStage(1800);
+});
+
+async function loadWidgets() {
+  const s = await (await fetch(api('/api/settings'))).json();
+  document.querySelectorAll('.stylechip').forEach(x =>
+    x.classList.toggle('on', x.dataset.s === (s.dash_style || 'warm')));
+  widgets = (s.widgets && s.widgets.length) ? s.widgets : [
+    { type: 'date', size: 'banner' }, { type: 'temp_gauge', size: 'tile' },
+    { type: 'uv', size: 'tile' }, { type: 'dayparts', size: 'banner' },
+    { type: 'wind', size: 'tile' }, { type: 'moon', size: 'tile' },
+    { type: 'sun', size: 'banner' }];
+  renderWidgets();
+}
+{
+  const sel = document.getElementById('waddsel');
+  Object.entries(WIDGET_NAMES).forEach(([k, v]) => {
+    const o = document.createElement('option'); o.value = k; o.textContent = v; sel.append(o);
+  });
+}
+document.getElementById('wadd').onclick = () => {
+  widgets.push({ type: document.getElementById('waddsel').value, size: 'tile' });
+  saveWidgets();
+};
+
+/* ---------- send ---------- */
+document.getElementById('send').onclick = async () => {
+  const btn = document.getElementById('send');
+  btn.disabled = true;
+  try {
+    if (mode === 'message') {
+      const r = await fetch(api('/api/message'), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ composed: pad.toDataURL('image/png') }) });
+      toast(r.ok ? 'Sent — inking onto the frame' : 'Error ' + r.status);
+    } else {
+      const r = await fetch(api('/api/setmode'), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) });
+      toast(r.ok ? 'The frame is switching over, about 40 seconds' : 'Error ' + r.status);
+      setTimeout(loadStatus, 8000);
+    }
+  } catch (e) { toast('Network error'); }
+  btn.disabled = false;
+};
+
+/* ---------- status & settings ---------- */
+function ago(iso) {
+  if (!iso) return 'never seen';
+  const s = (Date.now() - new Date(iso + 'Z').getTime()) / 1000;
+  if (s < 90) return 'seen just now';
+  if (s < 3600) return 'seen ' + Math.round(s / 60) + ' min ago';
+  if (s < 86400) return 'seen ' + Math.round(s / 3600) + ' h ago';
+  return 'seen ' + Math.round(s / 86400) + ' d ago';
+}
+async function loadStatus() {
+  try {
+    const st = await (await fetch(api('/api/status'))).json();
+    document.getElementById('statusline').textContent =
+      ago(st.last_seen) + (st.mode ? ' · ' + st.mode : '');
+  } catch (e) { document.getElementById('statusline').textContent = 'offline?'; }
+}
+loadStatus();
+setInterval(loadStatus, 30000);
+
+function applyBrand(owner, tagline) {
+  const name = (owner || '').trim();
+  const brand = name ? name + (name.endsWith('s') ? "'" : "'s") + ' Frame' : 'Gift Frame';
+  document.title = brand;
+  document.querySelector('.brandcol b').textContent = brand;
+  const tl = document.getElementById('tagline');
+  tl.textContent = (tagline || '').trim();
+  tl.hidden = !tl.textContent;
+}
+
+// ---- colour themes (list comes from the server with the settings) ----
+let ACCENTS = [], savedAccent = 'terracotta', pickedAccent = 'terracotta';
+function applyTheme(key) {
+  const a = ACCENTS.find(x => x.key === key) || ACCENTS[0];
+  if (!a) return;
+  pickedAccent = a.key;
+  const r = document.documentElement.style;
+  r.setProperty('--color-accent', a.accent);
+  r.setProperty('--color-accent-2', a.accent2);
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+    + "<rect width='64' height='64' rx='15' fill='" + a.accent + "'/>"
+    + "<rect x='17' y='11' width='30' height='42' rx='7' fill='none' stroke='#f5ead8' stroke-width='5'/>"
+    + "<path d='M32 40 24.5 32.5A5.3 5.3 0 0 1 32 25a5.3 5.3 0 0 1 7.5 7.5z' fill='#f5ead8'/></svg>";
+  document.getElementById('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  try { localStorage.setItem('gf-theme', JSON.stringify(a)); } catch (e) {}
+  document.querySelectorAll('#accentrow button').forEach(
+    b => b.classList.toggle('on', b.dataset.k === a.key));
+}
+function loadThemes(s) {
+  ACCENTS = s.accents || [];
+  savedAccent = s.accent || 'terracotta';
+  const row = document.getElementById('accentrow');
+  row.replaceChildren(...ACCENTS.map(a => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.k = a.key; b.title = a.name;
+    b.setAttribute('aria-label', a.name);
+    b.style.background = 'linear-gradient(135deg, ' + a.accent + ' 0 64%, ' + a.accent2 + ' 64%)';
+    b.onclick = () => applyTheme(a.key);      // live preview; kept on Save
+    return b;
+  }));
+  applyTheme(savedAccent);
+}
+function birthdayEgg(owner) {
+  const name = (owner || '').trim();
+  const sub = document.querySelector('.brandcol span');
+  if (sub) { sub.textContent = name ? '🎂 it’s ' + name + '’s birthday!' : '🎂 happy birthday!'; sub.style.display = 'block'; }
+  document.title = document.title.replace(' 🎂', '') + ' 🎂';
+  const wrap = document.createElement('div');
+  wrap.id = 'confetti';
+  const colors = ['#e5484d', '#f5a623', '#7a8a5e', '#4a90d9', '#c67139', '#d871a8'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('i');
+    const s = 7 + Math.random() * 8;
+    p.style.cssText = 'left:' + (Math.random() * 100) + 'vw;width:' + s.toFixed(0)
+      + 'px;height:' + (s * 0.45).toFixed(0) + 'px;background:' + colors[i % colors.length]
+      + ';animation-duration:' + (2.8 + Math.random() * 2.6).toFixed(2)
+      + 's;animation-delay:' + (Math.random() * 2).toFixed(2) + 's;';
+    wrap.append(p);
+  }
+  document.body.append(wrap);
+  setTimeout(() => wrap.remove(), 8500);
+}
+(async () => {
+  try {
+    const s = await (await fetch(api('/api/settings'))).json();
+    applyBrand(s.owner, s.tagline);
+    loadThemes(s);
+    if (s.birthday_today) birthdayEgg(s.owner);
+  } catch (e) {}
+})();
+
+const backdrop = document.getElementById('backdrop');
+async function openSettings(focusCalendar) {
+  const s = await (await fetch(api('/api/settings'))).json();
+  document.getElementById('city').value = s.city + (s.country ? ', ' + s.country : '');
+  document.getElementById('owner').value = s.owner || '';
+  document.getElementById('taglinein').value = s.tagline || '';
+  loadThemes(s);
+  document.getElementById('icsurl').value = s.ics_url || '';
+  document.getElementById('calclear').hidden = !s.ics_url;
+  document.getElementById('calresult').textContent = '';
+  document.getElementById('appleresult').textContent = '';
+  backdrop.classList.add('open');
+  loadAppleState();
+  if (focusCalendar) document.getElementById('appleuser').focus();
+}
+document.getElementById('gearbtn').onclick = () => openSettings(false);
+// closing without Save drops a colour that was only being previewed
+function closeSettings() { backdrop.classList.remove('open'); applyTheme(savedAccent); }
+document.getElementById('sheetclose').onclick = closeSettings;
+backdrop.onclick = (e) => { if (e.target === backdrop) closeSettings(); };
+
+function renderCalList(cals, chosen) {
+  const box = document.getElementById('callist');
+  box.innerHTML = '';
+  box.hidden = !cals.length;
+  if (!cals.length) return;
+  const head = document.createElement('p');
+  head.className = 'hint';
+  head.textContent = chosen.length
+    ? 'Showing the ones switched on.'
+    : 'All of them are going to the frame — switch some off to narrow it down.';
+  box.append(head);
+  cals.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'calrow';
+    const t = document.createElement('button');
+    t.className = 'toggle' + (!chosen.length || chosen.includes(c.id) ? ' on' : '');
+    t.innerHTML = '<i></i>';
+    const name = document.createElement('span');
+    name.textContent = c.name;
+    t.onclick = async () => {
+      t.classList.toggle('on');
+      const ids = [...box.querySelectorAll('.calrow')]
+        .filter(r => r.querySelector('.toggle').classList.contains('on'))
+        .map(r => r.dataset.id);
+      // everything on means "no filter", which is what [] says to the server
+      const send = ids.length === cals.length ? [] : ids;
+      await fetch(api('/api/calendar/apple/select'), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: send }) });
+      toast('Saved');
+      if (mode === 'calendar') { loadCalendar(); refreshStage(1200); }
+    };
+    row.dataset.id = c.id;
+    row.append(t, name);
+    box.append(row);
+  });
+}
+async function loadAppleState() {
+  const out = document.getElementById('appleresult');
+  try {
+    const d = await (await fetch(api('/api/calendar/apple/calendars'))).json();
+    document.getElementById('appleuser').value = d.account || '';
+    document.getElementById('appledisconnect').hidden = !d.account;
+    if (d.account) out.textContent = 'Connected as ' + d.account + '.';
+    renderCalList(d.calendars || [], d.chosen || []);
+  } catch (e) { renderCalList([], []); }
+}
+document.getElementById('appleconnect').onclick = async (e) => {
+  const user = document.getElementById('appleuser').value.trim();
+  const pw = document.getElementById('applepw').value.trim();
+  const out = document.getElementById('appleresult');
+  if (!user || !pw) { out.textContent = 'Apple ID and app-specific password, please.'; return; }
+  e.currentTarget.disabled = true;
+  out.textContent = 'Asking Apple…';
+  try {
+    const r = await fetch(api('/api/calendar/apple/connect'), { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user, password: pw }) });
+    const d = await r.json();
+    if (!r.ok) { out.textContent = '✕ ' + (d.detail || 'Apple turned that down'); }
+    else {
+      document.getElementById('applepw').value = '';
+      document.getElementById('appledisconnect').hidden = false;
+      out.textContent = '✓ Connected as ' + d.account + ' — '
+        + d.calendars.length + ' calendar' + (d.calendars.length === 1 ? '' : 's') + '.';
+      renderCalList(d.calendars, d.chosen);
+      toast('Calendar connected');
+      loadCalendar(); refreshStage(1500);
+    }
+  } catch (err) { out.textContent = '✕ network error'; }
+  e.currentTarget.disabled = false;
+};
+document.getElementById('appledisconnect').onclick = async () => {
+  if (!confirm('Disconnect the Apple ID? The password is deleted from the frame.')) return;
+  await fetch(api('/api/calendar/apple/disconnect'), { method: 'POST' });
+  document.getElementById('appleuser').value = '';
+  document.getElementById('applepw').value = '';
+  document.getElementById('appledisconnect').hidden = true;
+  document.getElementById('appleresult').textContent = 'Disconnected.';
+  renderCalList([], []);
+  toast('Apple ID removed');
+  loadCalendar(); refreshStage(1200);
+};
+document.getElementById('caltest').onclick = async (e) => {
+  const url = document.getElementById('icsurl').value.trim();
+  const out = document.getElementById('calresult');
+  if (!url) { out.textContent = 'Paste the calendar’s public link first.'; return; }
+  e.currentTarget.disabled = true;
+  out.textContent = 'Checking…';
+  try {
+    const r = await fetch(api('/api/calendar/test'), { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+    const d = await r.json();
+    if (!r.ok) { out.textContent = '✕ ' + (d.detail || 'that link didn’t work'); }
+    else {
+      out.textContent = '✓ ' + (d.name || 'Calendar') + ' — ' + d.count
+        + ' event' + (d.count === 1 ? '' : 's') + ' in the next 30 days'
+        + (d.next ? ' · next: ' + d.next.title + ' (' + d.next.when + ')' : '')
+        + '. Tap Save to keep it.';
+    }
+  } catch (err) { out.textContent = '✕ network error'; }
+  e.currentTarget.disabled = false;
+};
+document.getElementById('calclear').onclick = async () => {
+  if (!confirm('Disconnect the calendar from the frame?')) return;
+  document.getElementById('icsurl').value = '';
+  await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ics_url: '' }) });
+  document.getElementById('calclear').hidden = true;
+  document.getElementById('calresult').textContent = 'Disconnected.';
+  toast('Calendar disconnected');
+  loadCalendar();
+};
+document.getElementById('savesettings').onclick = async () => {
+  const owner = document.getElementById('owner').value.trim();
+  const tagline = document.getElementById('taglinein').value.trim();
+  const r = await fetch(api('/api/settings'), { method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      city: document.getElementById('city').value.split(',')[0].trim(),
+      ics_url: document.getElementById('icsurl').value.trim(),
+      owner, tagline, accent: pickedAccent }) });
+  if (!r.ok) {
+    let msg = 'Error';
+    try { msg = (await r.json()).detail || msg; } catch (e) {}
+    toast(msg);
+    document.getElementById('calresult').textContent = '✕ ' + msg;
+    return;
+  }
+  toast('Saved');
+  savedAccent = pickedAccent;
+  applyBrand(owner, tagline);
+  backdrop.classList.remove('open');
+  if (mode === 'calendar') loadCalendar();
+  refreshStage(1500);
+};
+
+setMode('message');
+setInterval(() => { if (mode !== 'message') refreshStage(0); }, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+{
+  "cadai": 1,
+  "name": "Panel",
+  "units": "mm",
+  "created": "2026-12-08T00:26:56+00:00",
+  "modified": "2026-12-08T00:43:56+00:00",
+  "rollback": null,
+  "params": {
+    "PW": 208.8,
+    "PH": 284.7,
+    "PT": 0.85,
+    "AAW": 202.8,
+    "AAH": 270.4,
+    "BRD": 3,
+    "BOT": 11.3
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c1",
+      "kind": "face",
+      "text": "Active area 202.8 x 270.4 mm (1200 x 1600 px, 150 ppi). Border 3 mm left/right/top, 11.3 mm driver-IC strip at the bottom. Source: Seeed T133A01 datasheet rev A1 (Good Display GDEP133C02 / HINK-T133A01-A2).",
+      "anchor": {
+        "center": [
+          104.4,
+          146.5,
+          0.83
+        ],
+        "area": 54837.12,
+        "geom": "plane",
+        "body": "Panel",
+        "offset": [
+          0.0,
+          4.15,
+          0.405
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "feature": "Cut-Extrude2"
+      },
+      "feature": "Cut-Extrude2",
+      "tags": [
+        "critical"
+      ],
+      "created": "2026-12-08T00:32:46+00:00"
+    },
+    {
+      "id": "c2",
+      "kind": "body",
+      "text": "13.3 inch Spectra 6 e-paper, 208.8 x 284.7 x 0.85 mm (TFT glass 0.5 + FPL 0.155 + protective sheet 0.195). Viewing side is +Z. Weight 50 g per Seeed.",
+      "anchor": {
+        "body": "Panel",
+        "center": [
+          104.4,
+          142.35,
+          0.425
+        ],
+        "volume": 49431.814
+      },
+      "feature": "Boss-Extrude4",
+      "tags": [],
+      "created": "2026-12-08T00:32:46+00:00"
+    },
+    {
+      "id": "c3",
+      "kind": "body",
+      "text": "FPC tail drawn flat: 60 pin 0.5 mm pitch, 30.5 mm wide, tip 29.75 mm below the glass edge, 40.24 mm from the panel's left edge, 6 mm PI stiffener at the tip, plus the wide flex under the driver ICs. In use it folds behind the panel through the slot in the backboard.",
+      "anchor": {
+        "body": "Flex",
+        "center": [
+          109.5,
+          -14.875,
+          0.15
+        ],
+        "volume": 366.038
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-08T00:32:46+00:00"
+    }
+  ],
+  "body_materials": {
+    "Panel": "e-paper-panel",
+    "Flex": "polyimide-flex"
+  },
+  "body_mass": {
+    "Panel": {
+      "mass": 50.0
+    }
+  },
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {
+    "aa_center": {
+      "pos": [
+        104.4,
+        146.5,
+        0.85
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "back": {
+      "pos": [
+        104.4,
+        142.35,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "fpc_tip": {
+      "pos": [
+        55.49,
+        -29.75,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  },
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": "PW",
+            "h": "PH",
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 40.0,
+            "y": -22.0,
+            "w": 139.0,
+            "h": 22.0,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f5",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "distance": 0.1,
+        "merge": false,
+        "body": "Flex"
+      }
+    },
+    {
+      "id": "f6",
+      "type": "sketch",
+      "name": "Sketch4",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 40.24,
+            "y": -29.75,
+            "w": 30.5,
+            "h": 7.75,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f7",
+      "type": "extrude",
+      "name": "Boss-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch4",
+        "direction": "normal",
+        "distance": 0.1
+      }
+    },
+    {
+      "id": "f8",
+      "type": "sketch",
+      "name": "Sketch5",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 40.24,
+            "y": -29.75,
+            "w": 30.5,
+            "h": 6.0,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f9",
+      "type": "extrude",
+      "name": "Boss-Extrude3",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch5",
+        "direction": "normal",
+        "distance": 0.3
+      }
+    },
+    {
+      "id": "f10",
+      "type": "extrude",
+      "name": "Boss-Extrude4",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": 0.85,
+        "merge": false,
+        "body": "Panel"
+      }
+    },
+    {
+      "id": "f11",
+      "type": "sketch",
+      "name": "Sketch6",
+      "suppressed": false,
+      "params": {
+        "plane": "face:top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 3.0,
+            "y": 11.3,
+            "w": 202.8,
+            "h": 270.4,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f12",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch6",
+        "direction": "normal",
+        "distance": 0.02
+      }
+    }
+  ]
+}

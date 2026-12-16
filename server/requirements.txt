@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+pillow>=10
+python-multipart>=0.0.9
+requests>=2.31
+icalendar>=5.0
+recurring-ical-events>=2.1
+qrcode>=7.4
+caldav>=1.3

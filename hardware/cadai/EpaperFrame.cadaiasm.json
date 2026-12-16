@@ -1,0 +1,215 @@
+{
+  "cadaiasm": 1,
+  "name": "EpaperFrame",
+  "uuid": "df1ad9e6b2d841f2af5e753094cb8731",
+  "units": "mm",
+  "created": "2026-12-08T00:36:07Z",
+  "modified": "2026-12-14T23:59:18Z",
+  "params": {},
+  "views": {},
+  "comments": [],
+  "instances": [
+    {
+      "id": "i1",
+      "part": "Backboard.cadai.json",
+      "name": "Backboard<1>",
+      "fixed": true,
+      "transparency": 60.0
+    },
+    {
+      "id": "i2",
+      "part": "DriverBoard.cadai.json",
+      "name": "DriverBoard<1>",
+      "pos": [
+        124.24,
+        78.23,
+        -1.8
+      ],
+      "rot": [
+        180.0,
+        0.0,
+        90.0
+      ]
+    },
+    {
+      "id": "i3",
+      "part": "FpcAdapter.cadai.json",
+      "name": "FpcAdapter<1>",
+      "pos": [
+        83.0,
+        30.0,
+        0.0
+      ],
+      "rot": [
+        180.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "i4",
+      "part": "Glass.cadai.json",
+      "name": "Glass<1>",
+      "pos": [
+        0.0,
+        0.0,
+        4.85
+      ],
+      "transparency": 75.0
+    },
+    {
+      "id": "i5",
+      "part": "Mat.cadai.json",
+      "name": "Mat<1>",
+      "pos": [
+        0.0,
+        0.0,
+        3.85
+      ]
+    },
+    {
+      "id": "i6",
+      "part": "Panel.cadai.json",
+      "name": "Panel<1>",
+      "pos": [
+        45.6,
+        53.5,
+        3.0
+      ]
+    },
+    {
+      "id": "i7",
+      "part": "Spacer.cadai.json",
+      "name": "Spacer<1>",
+      "pos": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "hidden": true
+    },
+    {
+      "id": "i8",
+      "part": "Frame.cadai.json",
+      "name": "Frame<1>"
+    },
+    {
+      "id": "i9",
+      "part": "EE02Photo.cadai.json",
+      "name": "EE02Photo<1>",
+      "pos": [
+        124.24,
+        78.23,
+        -1.8
+      ],
+      "rot": [
+        180.0,
+        0.0,
+        90.0
+      ],
+      "hidden": true,
+      "transparency": 45.0
+    },
+    {
+      "id": "i10",
+      "part": "CaseBase.cadai.json",
+      "name": "CaseBase<1>",
+      "pos": [
+        124.24,
+        78.23,
+        -1.8
+      ],
+      "rot": [
+        180.0,
+        0.0,
+        90.0
+      ]
+    },
+    {
+      "id": "i11",
+      "part": "CaseLid.cadai.json",
+      "name": "CaseLid<1>",
+      "pos": [
+        124.24,
+        78.23,
+        -1.8
+      ],
+      "rot": [
+        180.0,
+        0.0,
+        90.0
+      ],
+      "transparency": 60.0
+    },
+    {
+      "id": "i12",
+      "part": "CaseButtons.cadai.json",
+      "name": "CaseButtons<1>",
+      "pos": [
+        124.24,
+        78.23,
+        -1.8
+      ],
+      "rot": [
+        180.0,
+        0.0,
+        90.0
+      ]
+    },
+    {
+      "id": "i13",
+      "part": "CornerKey.cadai.json",
+      "name": "CornerKey<1>",
+      "pos": [
+        45.3,
+        53.2,
+        3.0
+      ]
+    },
+    {
+      "id": "i17",
+      "part": "KeyBR.cadai.json",
+      "name": "KeyBR<1>",
+      "pos": [
+        254.7,
+        53.2,
+        3.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        90.0
+      ]
+    },
+    {
+      "id": "i18",
+      "part": "KeyTR.cadai.json",
+      "name": "KeyTR<1>",
+      "pos": [
+        254.7,
+        338.5,
+        3.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        180.0
+      ]
+    },
+    {
+      "id": "i19",
+      "part": "KeyTL.cadai.json",
+      "name": "KeyTL<1>",
+      "pos": [
+        45.3,
+        338.5,
+        3.0
+      ],
+      "rot": [
+        0.0,
+        0.0,
+        270.0
+      ]
+    }
+  ]
+}

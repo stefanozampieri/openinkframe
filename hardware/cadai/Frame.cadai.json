@@ -1,0 +1,130 @@
+{
+  "cadai": 1,
+  "name": "Frame",
+  "units": "mm",
+  "created": "2026-12-13T15:20:01+00:00",
+  "modified": "2026-12-13T15:38:09+00:00",
+  "rollback": null,
+  "params": {
+    "FW": 300,
+    "FH": 400,
+    "PW": 12,
+    "PD": 22,
+    "LT": 5,
+    "ZG": 6.85,
+    "RW": 295,
+    "RH": 395,
+    "RB": 7.5
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c4",
+      "kind": "body",
+      "text": "Wooden frame. MEASURED by the user - inside 295 x 395 between the rebate walls (RW, RH), section 12 wide from the outside to the sight edge (PW), 7.5 from the outside to the rebate wall (RB), 22 deep (PD). Still assumed - lip thickness 5 (LT), pine. Centred on the 300 x 400 stack, which is 5 mm too big for it each way until the glass, mat and backboard are measured. Front is +Z.",
+      "anchor": {
+        "body": "Frame",
+        "center": [
+          150.0,
+          200.0,
+          0.85
+        ],
+        "volume": 263295.0
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-13T15:38:09+00:00"
+    }
+  ],
+  "body_materials": {
+    "Frame": "pine-softwood"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": "FW/2-RW/2-RB",
+            "y": "FH/2-RH/2-RB",
+            "w": "RW+2*RB",
+            "h": "RH+2*RB",
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": "FW/2-RW/2",
+            "y": "FH/2-RH/2",
+            "w": "RW",
+            "h": "RH",
+            "center": false
+          }
+        ],
+        "offset": "ZG+LT-PD"
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": "PD",
+        "merge": false,
+        "body": "Frame"
+      }
+    },
+    {
+      "id": "f3",
+      "type": "sketch",
+      "name": "Sketch2",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": "FW/2-RW/2-RB",
+            "y": "FH/2-RH/2-RB",
+            "w": "RW+2*RB",
+            "h": "RH+2*RB",
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": "FW/2-RW/2+PW-RB",
+            "y": "FH/2-RH/2+PW-RB",
+            "w": "RW-2*(PW-RB)",
+            "h": "RH-2*(PW-RB)",
+            "center": false
+          }
+        ],
+        "offset": "ZG"
+      }
+    },
+    {
+      "id": "f4",
+      "type": "extrude",
+      "name": "Boss-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch2",
+        "direction": "normal",
+        "distance": "LT",
+        "body": "Frame",
+        "merge": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "cadai": 1,
+  "name": "CornerKey",
+  "units": "mm",
+  "created": "2026-12-14T23:09:43+00:00",
+  "modified": "2026-12-15T21:18:54+00:00",
+  "rollback": null,
+  "params": {
+    "ARM": 25,
+    "W": 6,
+    "T": 2
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c2",
+      "kind": "body",
+      "text": "Display corner key for the bottom-left corner, 2 mm thick, bars 6 wide. The outer L hooks the frame rebate corner (0.3 play), the inner L sits 0.3 off the panel corner, so pushing the key into the frame corner places the panel centred. Glue to the backboard front.",
+      "anchor": {
+        "body": "CornerKey",
+        "center": [
+          -8.75,
+          -12.7,
+          1.0
+        ],
+        "volume": 3141.6
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-14T23:58:49+00:00"
+    }
+  ],
+  "body_materials": {
+    "CornerKey": "pla"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f3",
+      "type": "sketch",
+      "name": "KeySk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "polyline",
+            "points": [
+              [
+                -42.5,
+                -50.4
+              ],
+              [
+                25.0,
+                -50.4
+              ],
+              [
+                25.0,
+                -44.4
+              ],
+              [
+                0.0,
+                -44.4
+              ],
+              [
+                0.0,
+                -6.0
+              ],
+              [
+                25.0,
+                -6.0
+              ],
+              [
+                25.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                25.0
+              ],
+              [
+                -6.0,
+                25.0
+              ],
+              [
+                -6.0,
+                0.0
+              ],
+              [
+                -36.5,
+                0.0
+              ],
+              [
+                -36.5,
+                25.0
+              ],
+              [
+                -42.5,
+                25.0
+              ]
+            ],
+            "closed": true
+          },
+          {
+            "type": "rect",
+            "x": -36.5,
+            "y": -44.4,
+            "w": 30.5,
+            "h": 38.4,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "KeySk",
+        "direction": "normal",
+        "distance": 2.0,
+        "merge": false,
+        "body": "CornerKey"
+      }
+    }
+  ]
+}

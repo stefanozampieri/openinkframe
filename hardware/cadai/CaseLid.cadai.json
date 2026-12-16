@@ -1,0 +1,906 @@
+{
+  "cadai": 1,
+  "name": "CaseLid",
+  "units": "mm",
+  "created": "2026-12-13T15:55:42+00:00",
+  "modified": "2026-12-14T20:58:30+00:00",
+  "rollback": null,
+  "params": {},
+  "views": {},
+  "comments": [
+    {
+      "id": "c2",
+      "kind": "body",
+      "text": "Lid of the EE02 case, a shallow cup - its own wall comes down 3.2 mm to the split line at board z 5. The joint is a 1 mm step inside the 2 mm wall - the base keeps the inner half up to z 6, the lid skirt the outer half down to z 5, 0.2 mm play. 4 posts press the board onto its standoffs, countersunk 2.4 mm holes for K22 x 8 countersunk screws. Top is 10.0 mm behind the backboard, inside the frame depth of 10.15 (which depends on the assumed 5 mm frame lip).",
+      "anchor": {
+        "body": "CaseLid",
+        "center": [
+          29.9,
+          40.0,
+          4.9
+        ],
+        "volume": 7964.218
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-13T18:10:27+00:00"
+    },
+    {
+      "id": "c3",
+      "kind": "body",
+      "text": "Button holders - 4 teeth close the wall slots and 4 fingers drop into the guide rib slots, both stopping 0.2 mm above the plunger shafts, so a plunger is held from the lid side at both of its guide points.",
+      "anchor": {
+        "body": "CaseLid",
+        "center": [
+          29.9,
+          40.0,
+          4.9
+        ],
+        "volume": 7964.218
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-13T20:02:35+00:00"
+    }
+  ],
+  "body_materials": {
+    "CaseLid": "pla"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "polyline",
+            "points": [
+              [
+                -6.7,
+                -4.2
+              ],
+              [
+                66.5,
+                -4.2
+              ],
+              [
+                66.5,
+                47.5
+              ],
+              [
+                45.43,
+                47.5
+              ],
+              [
+                45.43,
+                84.2
+              ],
+              [
+                -6.7,
+                84.2
+              ]
+            ],
+            "closed": true
+          }
+        ],
+        "offset": 5
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": 3.2,
+        "merge": false,
+        "body": "CaseLid"
+      }
+    },
+    {
+      "id": "f3",
+      "type": "fillet",
+      "name": "Fillet1",
+      "suppressed": false,
+      "params": {
+        "radius": 2.6,
+        "edges": [
+          "body:CaseLid",
+          "parallel:Z"
+        ]
+      }
+    },
+    {
+      "id": "f8",
+      "type": "sketch",
+      "name": "Sketch4",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "line",
+            "x1": -5.8,
+            "y1": -3.3,
+            "x2": 65.6,
+            "y2": -3.3
+          },
+          {
+            "type": "line",
+            "x1": 65.6,
+            "y1": -3.3,
+            "x2": 65.6,
+            "y2": 46.6
+          },
+          {
+            "type": "line",
+            "x1": 65.6,
+            "y1": 46.6,
+            "x2": 48.03,
+            "y2": 46.6
+          },
+          {
+            "type": "arc",
+            "cx": 48.03,
+            "cy": 50.1,
+            "r": 3.5,
+            "start": 180,
+            "end": 270
+          },
+          {
+            "type": "line",
+            "x1": 44.53,
+            "y1": 50.1,
+            "x2": 44.53,
+            "y2": 83.3
+          },
+          {
+            "type": "line",
+            "x1": 44.53,
+            "y1": 83.3,
+            "x2": -5.8,
+            "y2": 83.3
+          },
+          {
+            "type": "line",
+            "x1": -5.8,
+            "y1": 83.3,
+            "x2": -5.8,
+            "y2": -3.3
+          }
+        ],
+        "offset": 4.9
+      }
+    },
+    {
+      "id": "f9",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch4",
+        "direction": "normal",
+        "distance": 1.2
+      }
+    },
+    {
+      "id": "f13",
+      "type": "sketch",
+      "name": "CavSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "line",
+            "x1": -4.7,
+            "y1": -2.2,
+            "x2": 64.5,
+            "y2": -2.2
+          },
+          {
+            "type": "line",
+            "x1": 64.5,
+            "y1": -2.2,
+            "x2": 64.5,
+            "y2": 45.5
+          },
+          {
+            "type": "line",
+            "x1": 64.5,
+            "y1": 45.5,
+            "x2": 48.03,
+            "y2": 45.5
+          },
+          {
+            "type": "arc",
+            "cx": 48.03,
+            "cy": 50.1,
+            "r": 4.6,
+            "start": 180,
+            "end": 270
+          },
+          {
+            "type": "line",
+            "x1": 43.43,
+            "y1": 50.1,
+            "x2": 43.43,
+            "y2": 82.2
+          },
+          {
+            "type": "line",
+            "x1": 43.43,
+            "y1": 82.2,
+            "x2": -4.7,
+            "y2": 82.2
+          },
+          {
+            "type": "line",
+            "x1": -4.7,
+            "y1": 82.2,
+            "x2": -4.7,
+            "y2": -2.2
+          }
+        ],
+        "offset": 6.0
+      }
+    },
+    {
+      "id": "f14",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude3",
+      "suppressed": false,
+      "params": {
+        "sketch": "CavSk",
+        "direction": "normal",
+        "distance": 1.0
+      }
+    },
+    {
+      "id": "f15",
+      "type": "sketch",
+      "name": "ColSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "circle",
+            "cx": -4.1,
+            "cy": -1.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 42.83,
+            "cy": -1.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": -4.1,
+            "cy": 81.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 42.83,
+            "cy": 81.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 63.9,
+            "cy": -1.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 63.9,
+            "cy": 44.9,
+            "r": 2.5
+          }
+        ],
+        "offset": 5.0
+      }
+    },
+    {
+      "id": "f16",
+      "type": "extrude",
+      "name": "Boss-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "ColSk",
+        "direction": "normal",
+        "distance": 2.0
+      }
+    },
+    {
+      "id": "f6",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "circle",
+            "cx": 2.47,
+            "cy": 2.54,
+            "r": 2.1
+          },
+          {
+            "type": "circle",
+            "cx": 38.68,
+            "cy": 2.54,
+            "r": 2.1
+          },
+          {
+            "type": "circle",
+            "cx": 2.47,
+            "cy": 77.44,
+            "r": 2.1
+          },
+          {
+            "type": "circle",
+            "cx": 38.68,
+            "cy": 77.44,
+            "r": 2.1
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f7",
+      "type": "extrude",
+      "name": "Boss-Extrude3",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "distance": 5.5
+      }
+    },
+    {
+      "id": "f10",
+      "type": "hole",
+      "name": "Hole1",
+      "suppressed": false,
+      "params": {
+        "diameter": 2.4,
+        "plane": "face:top",
+        "through_all": true,
+        "positions": [
+          [
+            -4.1,
+            -1.6
+          ],
+          [
+            42.83,
+            -1.6
+          ],
+          [
+            -4.1,
+            81.6
+          ],
+          [
+            42.83,
+            81.6
+          ],
+          [
+            63.9,
+            -1.6
+          ],
+          [
+            63.9,
+            44.9
+          ]
+        ],
+        "csk": [
+          4.6,
+          90.0
+        ]
+      }
+    },
+    {
+      "id": "f11",
+      "type": "sketch",
+      "name": "Sketch5",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 59.1,
+            "y": 0.75,
+            "w": 13.0,
+            "h": 7.75,
+            "center": false
+          }
+        ],
+        "offset": -7.5
+      }
+    },
+    {
+      "id": "f12",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch5",
+        "direction": "normal",
+        "distance": 6.6
+      }
+    },
+    {
+      "id": "f17",
+      "type": "sketch",
+      "name": "BatSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Front",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 23.5,
+            "y": 4.9,
+            "w": 9.5,
+            "h": 2.1,
+            "center": false
+          }
+        ],
+        "offset": -85.0
+      }
+    },
+    {
+      "id": "f18",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude4",
+      "suppressed": false,
+      "params": {
+        "sketch": "BatSk",
+        "direction": "normal",
+        "distance": 3.5
+      }
+    },
+    {
+      "id": "f23",
+      "type": "sketch",
+      "name": "UsbTopRoundSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "line",
+            "x1": 58.5,
+            "y1": 8.2,
+            "x2": 58.5,
+            "y2": 8.4
+          },
+          {
+            "type": "line",
+            "x1": 58.5,
+            "y1": 8.4,
+            "x2": 59.3,
+            "y2": 8.4
+          },
+          {
+            "type": "line",
+            "x1": 59.3,
+            "y1": 8.4,
+            "x2": 59.3,
+            "y2": 7.6
+          },
+          {
+            "type": "line",
+            "x1": 59.3,
+            "y1": 7.6,
+            "x2": 59.1,
+            "y2": 7.6
+          },
+          {
+            "type": "arc",
+            "cx": 58.5,
+            "cy": 7.6,
+            "r": 0.6,
+            "start": 0.0,
+            "end": 90.0
+          },
+          {
+            "type": "arc",
+            "cx": 72.7,
+            "cy": 7.6,
+            "r": 0.6,
+            "start": 90.0,
+            "end": 180.0
+          },
+          {
+            "type": "line",
+            "x1": 72.1,
+            "y1": 7.6,
+            "x2": 71.9,
+            "y2": 7.6
+          },
+          {
+            "type": "line",
+            "x1": 71.9,
+            "y1": 7.6,
+            "x2": 71.9,
+            "y2": 8.4
+          },
+          {
+            "type": "line",
+            "x1": 71.9,
+            "y1": 8.4,
+            "x2": 72.7,
+            "y2": 8.4
+          },
+          {
+            "type": "line",
+            "x1": 72.7,
+            "y1": 8.4,
+            "x2": 72.7,
+            "y2": 8.2
+          }
+        ],
+        "offset": -7.5
+      }
+    },
+    {
+      "id": "f24",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude5",
+      "suppressed": false,
+      "params": {
+        "sketch": "UsbTopRoundSk",
+        "direction": "normal",
+        "distance": 6.6
+      }
+    },
+    {
+      "id": "f25",
+      "type": "sketch",
+      "name": "UsbSideRoundSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "arc",
+            "cx": -6.1,
+            "cy": 58.5,
+            "r": 0.6,
+            "start": 90,
+            "end": 180
+          },
+          {
+            "type": "line",
+            "x1": -6.7,
+            "y1": 58.5,
+            "x2": -6.9,
+            "y2": 58.5
+          },
+          {
+            "type": "line",
+            "x1": -6.9,
+            "y1": 58.5,
+            "x2": -6.9,
+            "y2": 59.3
+          },
+          {
+            "type": "line",
+            "x1": -6.9,
+            "y1": 59.3,
+            "x2": -6.1,
+            "y2": 59.3
+          },
+          {
+            "type": "line",
+            "x1": -6.1,
+            "y1": 59.3,
+            "x2": -6.1,
+            "y2": 59.1
+          },
+          {
+            "type": "arc",
+            "cx": -6.1,
+            "cy": 72.7,
+            "r": 0.6,
+            "start": 180,
+            "end": 270
+          },
+          {
+            "type": "line",
+            "x1": -6.1,
+            "y1": 72.1,
+            "x2": -6.1,
+            "y2": 71.9
+          },
+          {
+            "type": "line",
+            "x1": -6.1,
+            "y1": 71.9,
+            "x2": -6.9,
+            "y2": 71.9
+          },
+          {
+            "type": "line",
+            "x1": -6.9,
+            "y1": 71.9,
+            "x2": -6.9,
+            "y2": 72.7
+          },
+          {
+            "type": "line",
+            "x1": -6.9,
+            "y1": 72.7,
+            "x2": -6.7,
+            "y2": 72.7
+          }
+        ],
+        "offset": 4.9
+      }
+    },
+    {
+      "id": "f26",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude6",
+      "suppressed": false,
+      "params": {
+        "sketch": "UsbSideRoundSk",
+        "direction": "normal",
+        "distance": 3.5
+      }
+    },
+    {
+      "id": "f27",
+      "type": "sketch",
+      "name": "SwitchToothSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 7.49,
+            "y": 3.8,
+            "w": 5.7,
+            "h": 2.4,
+            "center": false
+          }
+        ],
+        "offset": -6.7
+      }
+    },
+    {
+      "id": "f28",
+      "type": "extrude",
+      "name": "Boss-Extrude4",
+      "suppressed": false,
+      "params": {
+        "sketch": "SwitchToothSk",
+        "direction": "normal",
+        "distance": 2.0
+      }
+    },
+    {
+      "id": "f29",
+      "type": "sketch",
+      "name": "ButtonTeethSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 19.3,
+            "y": 3.8,
+            "w": 2.2,
+            "h": 2.4,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": 28.64,
+            "y": 3.8,
+            "w": 2.2,
+            "h": 2.4,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": 37.97,
+            "y": 3.8,
+            "w": 2.2,
+            "h": 2.4,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": 47.3,
+            "y": 3.8,
+            "w": 2.2,
+            "h": 2.4,
+            "center": false
+          }
+        ],
+        "offset": -6.7
+      }
+    },
+    {
+      "id": "f30",
+      "type": "extrude",
+      "name": "Boss-Extrude5",
+      "suppressed": false,
+      "params": {
+        "sketch": "ButtonTeethSk",
+        "direction": "normal",
+        "distance": 2.0
+      }
+    },
+    {
+      "id": "f31",
+      "type": "sketch",
+      "name": "RibFingerSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": -2.6,
+            "y": 19.3,
+            "w": 1.2,
+            "h": 2.2,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": -2.6,
+            "y": 28.64,
+            "w": 1.2,
+            "h": 2.2,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": -2.6,
+            "y": 37.97,
+            "w": 1.2,
+            "h": 2.2,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": -2.6,
+            "y": 47.3,
+            "w": 1.2,
+            "h": 2.2,
+            "center": false
+          }
+        ],
+        "offset": 3.8
+      }
+    },
+    {
+      "id": "f32",
+      "type": "extrude",
+      "name": "Boss-Extrude6",
+      "suppressed": false,
+      "params": {
+        "sketch": "RibFingerSk",
+        "direction": "normal",
+        "distance": 3.3
+      }
+    },
+    {
+      "id": "f33",
+      "type": "sketch",
+      "name": "UsbRecessLidSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "line",
+            "x1": -7.5,
+            "y1": 55.6,
+            "x2": -6.7,
+            "y2": 55.6
+          },
+          {
+            "type": "arc",
+            "cx": -5.2,
+            "cy": 55.6,
+            "r": 1.5,
+            "start": 90,
+            "end": 180
+          },
+          {
+            "type": "line",
+            "x1": -5.2,
+            "y1": 57.1,
+            "x2": -4.0,
+            "y2": 57.1
+          },
+          {
+            "type": "arc",
+            "cx": -4.0,
+            "cy": 58.1,
+            "r": 1.0,
+            "start": 270,
+            "end": 360
+          },
+          {
+            "type": "line",
+            "x1": -3.0,
+            "y1": 58.1,
+            "x2": -3.0,
+            "y2": 73.1
+          },
+          {
+            "type": "arc",
+            "cx": -4.0,
+            "cy": 73.1,
+            "r": 1.0,
+            "start": 0,
+            "end": 90
+          },
+          {
+            "type": "line",
+            "x1": -4.0,
+            "y1": 74.1,
+            "x2": -5.2,
+            "y2": 74.1
+          },
+          {
+            "type": "arc",
+            "cx": -5.2,
+            "cy": 75.6,
+            "r": 1.5,
+            "start": 180,
+            "end": 270
+          },
+          {
+            "type": "line",
+            "x1": -6.7,
+            "y1": 75.6,
+            "x2": -7.5,
+            "y2": 75.6
+          },
+          {
+            "type": "line",
+            "x1": -7.5,
+            "y1": 75.6,
+            "x2": -7.5,
+            "y2": 55.6
+          }
+        ],
+        "offset": 4.0
+      }
+    },
+    {
+      "id": "f34",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude7",
+      "suppressed": false,
+      "params": {
+        "sketch": "UsbRecessLidSk",
+        "direction": "normal",
+        "distance": 5.0
+      }
+    }
+  ]
+}

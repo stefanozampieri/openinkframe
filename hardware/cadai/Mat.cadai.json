@@ -1,0 +1,105 @@
+{
+  "cadai": 1,
+  "name": "Mat",
+  "units": "mm",
+  "created": "2026-12-08T00:26:59+00:00",
+  "modified": "2026-12-08T00:43:38+00:00",
+  "rollback": null,
+  "params": {
+    "FW": 300,
+    "FH": 400,
+    "MT": 1
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c1",
+      "kind": "body",
+      "text": "Passe-partout, 1 mm board. Window is the active area plus 0.5 mm each side (203.8 x 271.4), centred on the frame, so it hides the 3 mm borders and the 11.3 mm driver strip of the panel. Front is +Z.",
+      "anchor": {
+        "body": "Mat",
+        "center": [
+          150.0,
+          200.0,
+          0.5
+        ],
+        "volume": 64688.68
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-08T00:35:43+00:00"
+    }
+  ],
+  "body_materials": {
+    "Mat": "mat-board"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": "FW",
+            "h": "FH",
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": "MT",
+        "merge": false,
+        "body": "Mat"
+      }
+    },
+    {
+      "id": "f5",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "face:top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 48.1,
+            "y": 64.3,
+            "w": 203.8,
+            "h": 271.4,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f6",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "through_all": true,
+        "distance": 10.0
+      }
+    }
+  ]
+}

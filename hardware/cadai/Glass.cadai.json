@@ -1,0 +1,74 @@
+{
+  "cadai": 1,
+  "name": "Glass",
+  "units": "mm",
+  "created": "2026-12-08T00:26:58+00:00",
+  "modified": "2026-12-08T00:35:00+00:00",
+  "rollback": null,
+  "params": {
+    "FW": 300,
+    "FH": 400,
+    "GT": 2
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c1",
+      "kind": "body",
+      "text": "Frame glass, 300 x 400, 2 mm float glass assumed (typical for a 30 x 40 clip frame): measure yours.",
+      "anchor": {
+        "body": "Glass",
+        "center": [
+          150.0,
+          200.0,
+          1.0
+        ],
+        "volume": 240000.0
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-08T00:35:00+00:00"
+    }
+  ],
+  "body_materials": {
+    "Glass": "float-glass"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": "FW",
+            "h": "FH",
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": "GT",
+        "merge": false,
+        "body": "Glass"
+      }
+    }
+  ]
+}

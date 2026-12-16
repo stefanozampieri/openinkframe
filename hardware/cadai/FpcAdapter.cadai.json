@@ -1,0 +1,163 @@
+{
+  "cadai": 1,
+  "name": "FpcAdapter",
+  "units": "mm",
+  "created": "2026-12-08T00:27:00+00:00",
+  "modified": "2026-12-08T00:36:05+00:00",
+  "rollback": null,
+  "params": {},
+  "views": {},
+  "comments": [
+    {
+      "id": "c1",
+      "kind": "body",
+      "text": "60-pin FPC adapter from the kit, SIZE GUESSED (36 x 14 x 3.6): Seeed publishes no dimensions. Measure the real one. Two 60-pin 0.5 mm connectors back to back, panel tail in one, FFC extension cable to the EE02 in the other.",
+      "anchor": {
+        "body": "Adapter",
+        "center": [
+          18.0,
+          7.0,
+          0.8
+        ],
+        "volume": 806.4
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-08T00:36:05+00:00"
+    }
+  ],
+  "body_materials": {
+    "Adapter": "pcb-black",
+    "Conn1": "part-beige",
+    "Conn2": "part-beige"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {
+    "in": {
+      "pos": [
+        18.0,
+        0.0,
+        1.6
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "back": {
+      "pos": [
+        18.0,
+        7.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    }
+  },
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": 36.0,
+            "h": 14.0,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": 1.6,
+        "merge": false,
+        "body": "Adapter"
+      }
+    },
+    {
+      "id": "f3",
+      "type": "sketch",
+      "name": "Sketch2",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 18.0,
+            "y": 3.0,
+            "w": 33.5,
+            "h": 4.9,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f4",
+      "type": "extrude",
+      "name": "Boss-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch2",
+        "direction": "normal",
+        "distance": 2.0,
+        "merge": false,
+        "body": "Conn1"
+      }
+    },
+    {
+      "id": "f5",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 18.0,
+            "y": 11.0,
+            "w": 33.5,
+            "h": 4.9,
+            "center": true
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f6",
+      "type": "extrude",
+      "name": "Boss-Extrude3",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "distance": 2.0,
+        "merge": false,
+        "body": "Conn2"
+      }
+    }
+  ]
+}

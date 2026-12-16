@@ -1,0 +1,676 @@
+{
+  "cadai": 1,
+  "name": "CaseButtons",
+  "units": "mm",
+  "created": "2026-12-13T15:55:43+00:00",
+  "modified": "2026-12-14T21:28:59+00:00",
+  "rollback": null,
+  "params": {},
+  "views": {},
+  "comments": [
+    {
+      "id": "c9",
+      "kind": "body",
+      "text": "Four push buttons, 5 mm round caps outside, 2 x 2 shafts guided in the wall and in the guide rib, 1.2 mm flange trapped between them. Tip shortened 0.5 mm after the first print (now 0.5 mm clear of the button at rest, x -1.1). Drop in from above with the lid off.",
+      "anchor": {
+        "body": "Plungers",
+        "center": [
+          -5.3,
+          34.4,
+          2.6
+        ],
+        "volume": 273.497
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-14T20:50:49+00:00"
+    },
+    {
+      "id": "c11",
+      "kind": "body",
+      "text": "Antenna carrier (the user layout). A 1 mm plate that fills the adapter pocket with 0.2 play, notched round the three screw bosses, plus a 25 x 19 tongue over the FPC connector. It rests on the connector housing and on three legs to the pocket floor rim, so it stays put while the lid goes on. Glue the XIAO FPC antenna A-01 on the lid side of the tongue and pocket area - 2.4 mm free under the lid. Components under the tongue (board x 16 to 33, y 7 to 26) must be under 2 mm tall - not modelled, check.",
+      "anchor": {
+        "body": "AntennaPlate",
+        "center": [
+          40.4,
+          21.65,
+          1.9
+        ],
+        "volume": 1596.676
+      },
+      "feature": "Boss-Extrude10",
+      "tags": [],
+      "created": "2026-12-14T20:58:45+00:00"
+    },
+    {
+      "id": "c12",
+      "kind": "body",
+      "text": "Power switch slider, I profile seen from the back. Outside a rounded pill grip with three ribs. Through the wall a 2.4 x 2.4 stem in the U slot. Inside a 1.6 x 13.7 flange that spans the whole cavity height, 0.2 play to the floor and to the lid, so the slider can only slide and cannot pivot on its stem. Two 1.5 thick lips closed right onto the modelled switch knob - no play, trim if too tight. Drop in from above with the lid off, the lid tooth closes the slot. +-1.75 mm travel.",
+      "anchor": {
+        "body": "Slider",
+        "center": [
+          -4.5,
+          10.35,
+          3.1
+        ],
+        "volume": 288.169
+      },
+      "feature": "Boss-Extrude3",
+      "tags": [],
+      "created": "2026-12-14T21:00:40+00:00"
+    }
+  ],
+  "body_materials": {
+    "Plungers": "pla",
+    "Slider": "pla",
+    "AntennaPlate": "pla"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 20.4,
+            "y": 2.6,
+            "w": 2.0,
+            "h": 2.0,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 29.74,
+            "y": 2.6,
+            "w": 2.0,
+            "h": 2.0,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 39.07,
+            "y": 2.6,
+            "w": 2.0,
+            "h": 2.0,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 48.4,
+            "y": 2.6,
+            "w": 2.0,
+            "h": 2.0,
+            "center": true
+          }
+        ],
+        "offset": -8.2
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": 7.1,
+        "merge": false,
+        "body": "Plungers"
+      }
+    },
+    {
+      "id": "f3",
+      "type": "sketch",
+      "name": "Sketch2",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 20.4,
+            "y": 2.6,
+            "w": 3.6,
+            "h": 3.4,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 29.74,
+            "y": 2.6,
+            "w": 3.6,
+            "h": 3.4,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 39.07,
+            "y": 2.6,
+            "w": 3.6,
+            "h": 3.4,
+            "center": true
+          },
+          {
+            "type": "rect",
+            "x": 48.4,
+            "y": 2.6,
+            "w": 3.6,
+            "h": 3.4,
+            "center": true
+          }
+        ],
+        "offset": -4.7
+      }
+    },
+    {
+      "id": "f4",
+      "type": "extrude",
+      "name": "Boss-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch2",
+        "direction": "normal",
+        "distance": 1.2
+      }
+    },
+    {
+      "id": "f11",
+      "type": "sketch",
+      "name": "SliderInnerSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "polyline",
+            "points": [
+              [
+                -4.6,
+                3.5
+              ],
+              [
+                -3.0,
+                3.5
+              ],
+              [
+                -3.0,
+                7.84
+              ],
+              [
+                -0.3,
+                7.84
+              ],
+              [
+                -0.3,
+                9.34
+              ],
+              [
+                -3.0,
+                9.34
+              ],
+              [
+                -3.0,
+                11.34
+              ],
+              [
+                -0.3,
+                11.34
+              ],
+              [
+                -0.3,
+                12.84
+              ],
+              [
+                -3.0,
+                12.84
+              ],
+              [
+                -3.0,
+                17.2
+              ],
+              [
+                -4.6,
+                17.2
+              ]
+            ],
+            "closed": true
+          }
+        ],
+        "offset": -0.6
+      }
+    },
+    {
+      "id": "f12",
+      "type": "extrude",
+      "name": "Boss-Extrude3",
+      "suppressed": false,
+      "params": {
+        "sketch": "SliderInnerSk",
+        "direction": "normal",
+        "distance": 7.4,
+        "merge": false,
+        "body": "Slider"
+      }
+    },
+    {
+      "id": "f13",
+      "type": "sketch",
+      "name": "SliderStemSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": -6.9,
+            "y": 9.14,
+            "w": 2.4,
+            "h": 2.4,
+            "center": false
+          }
+        ],
+        "offset": 1.6
+      }
+    },
+    {
+      "id": "f14",
+      "type": "extrude",
+      "name": "Boss-Extrude4",
+      "suppressed": false,
+      "params": {
+        "sketch": "SliderStemSk",
+        "direction": "normal",
+        "distance": 2.0,
+        "bodies": [
+          "Slider"
+        ]
+      }
+    },
+    {
+      "id": "f19",
+      "type": "sketch",
+      "name": "CapSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "circle",
+            "cx": 20.4,
+            "cy": 2.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 29.74,
+            "cy": 2.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 39.07,
+            "cy": 2.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 48.4,
+            "cy": 2.6,
+            "r": 2.5
+          }
+        ],
+        "offset": -7.7
+      }
+    },
+    {
+      "id": "f20",
+      "type": "extrude",
+      "name": "Boss-Extrude7",
+      "suppressed": false,
+      "params": {
+        "sketch": "CapSk",
+        "direction": "reverse",
+        "distance": 1.0,
+        "bodies": [
+          "Plungers"
+        ]
+      }
+    },
+    {
+      "id": "f21",
+      "type": "sketch",
+      "name": "CapDomeSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "circle",
+            "cx": 20.4,
+            "cy": 2.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 29.74,
+            "cy": 2.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 39.07,
+            "cy": 2.6,
+            "r": 2.5
+          },
+          {
+            "type": "circle",
+            "cx": 48.4,
+            "cy": 2.6,
+            "r": 2.5
+          }
+        ],
+        "offset": -8.7
+      }
+    },
+    {
+      "id": "f22",
+      "type": "extrude",
+      "name": "Boss-Extrude8",
+      "suppressed": false,
+      "params": {
+        "sketch": "CapDomeSk",
+        "direction": "reverse",
+        "distance": 0.8,
+        "draft": 35.0,
+        "bodies": [
+          "Plungers"
+        ]
+      }
+    },
+    {
+      "id": "f23",
+      "type": "sketch",
+      "name": "SliderGripSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "slot",
+            "x1": 6.84,
+            "y1": 2.7,
+            "x2": 13.84,
+            "y2": 2.7,
+            "width": 3.8
+          }
+        ],
+        "offset": -6.8
+      }
+    },
+    {
+      "id": "f24",
+      "type": "extrude",
+      "name": "Boss-Extrude5",
+      "suppressed": false,
+      "params": {
+        "sketch": "SliderGripSk",
+        "direction": "reverse",
+        "distance": 0.9,
+        "bodies": [
+          "Slider"
+        ]
+      }
+    },
+    {
+      "id": "f25",
+      "type": "sketch",
+      "name": "SliderGripDomeSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "slot",
+            "x1": 6.84,
+            "y1": 2.7,
+            "x2": 13.84,
+            "y2": 2.7,
+            "width": 3.8
+          }
+        ],
+        "offset": -7.7
+      }
+    },
+    {
+      "id": "f26",
+      "type": "extrude",
+      "name": "Boss-Extrude6",
+      "suppressed": false,
+      "params": {
+        "sketch": "SliderGripDomeSk",
+        "direction": "reverse",
+        "distance": 0.6,
+        "draft": 35.0,
+        "bodies": [
+          "Slider"
+        ]
+      }
+    },
+    {
+      "id": "f27",
+      "type": "sketch",
+      "name": "SliderRibSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Right",
+        "entities": [
+          {
+            "type": "slot",
+            "x1": 9.24,
+            "y1": 1.75,
+            "x2": 9.24,
+            "y2": 3.65,
+            "width": 0.6
+          },
+          {
+            "type": "slot",
+            "x1": 10.34,
+            "y1": 1.75,
+            "x2": 10.34,
+            "y2": 3.65,
+            "width": 0.6
+          },
+          {
+            "type": "slot",
+            "x1": 11.44,
+            "y1": 1.75,
+            "x2": 11.44,
+            "y2": 3.65,
+            "width": 0.6
+          }
+        ],
+        "offset": -8.2
+      }
+    },
+    {
+      "id": "f28",
+      "type": "extrude",
+      "name": "Boss-Extrude9",
+      "suppressed": false,
+      "params": {
+        "sketch": "SliderRibSk",
+        "direction": "reverse",
+        "distance": 0.5,
+        "bodies": [
+          "Slider"
+        ]
+      }
+    },
+    {
+      "id": "f31",
+      "type": "sketch",
+      "name": "AntPlateSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "polyline",
+            "points": [
+              [
+                16.5,
+                6.6
+              ],
+              [
+                42.0,
+                6.6
+              ],
+              [
+                42.0,
+                -2.0
+              ],
+              [
+                64.3,
+                -2.0
+              ],
+              [
+                64.3,
+                45.3
+              ],
+              [
+                42.0,
+                45.3
+              ],
+              [
+                42.0,
+                26.0
+              ],
+              [
+                16.5,
+                26.0
+              ]
+            ],
+            "closed": true
+          }
+        ],
+        "offset": 3.6
+      }
+    },
+    {
+      "id": "f32",
+      "type": "extrude",
+      "name": "Boss-Extrude10",
+      "suppressed": false,
+      "params": {
+        "sketch": "AntPlateSk",
+        "direction": "normal",
+        "distance": 1.0,
+        "merge": false,
+        "body": "AntennaPlate"
+      }
+    },
+    {
+      "id": "f33",
+      "type": "sketch",
+      "name": "AntNotchSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "circle",
+            "cx": 42.83,
+            "cy": -1.6,
+            "r": 2.7
+          },
+          {
+            "type": "circle",
+            "cx": 63.9,
+            "cy": -1.6,
+            "r": 2.7
+          },
+          {
+            "type": "circle",
+            "cx": 63.9,
+            "cy": 44.9,
+            "r": 2.7
+          }
+        ],
+        "offset": 3.6
+      }
+    },
+    {
+      "id": "f34",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "AntNotchSk",
+        "direction": "normal",
+        "distance": 1.0,
+        "bodies": [
+          "AntennaPlate"
+        ]
+      }
+    },
+    {
+      "id": "f35",
+      "type": "sketch",
+      "name": "AntLegSk",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 63.1,
+            "y": 3.0,
+            "w": 1.2,
+            "h": 3.0,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": 63.1,
+            "y": 38.0,
+            "w": 1.2,
+            "h": 3.0,
+            "center": false
+          },
+          {
+            "type": "rect",
+            "x": 50.0,
+            "y": -1.8,
+            "w": 3.0,
+            "h": 3.1,
+            "center": false
+          }
+        ],
+        "offset": -0.8
+      }
+    },
+    {
+      "id": "f36",
+      "type": "extrude",
+      "name": "Boss-Extrude11",
+      "suppressed": false,
+      "params": {
+        "sketch": "AntLegSk",
+        "direction": "normal",
+        "distance": 4.4,
+        "bodies": [
+          "AntennaPlate"
+        ]
+      }
+    }
+  ]
+}

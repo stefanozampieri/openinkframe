@@ -1,0 +1,226 @@
+# OpenInkFrame
+
+A 13.3" colour e-ink picture frame you can give to someone. It shows a
+dashboard (weather, calendar), photos, museum art, the song playing on
+Spotify, or a message sent from a phone. Everything is drawn by a small
+server; the frame only downloads finished pictures and displays them.
+
+![How the pieces fit together](docs/img/setup.png)
+
+In one glance:
+
+1. You flash the firmware onto the frame once, over USB.
+2. You run the server somewhere with a public HTTPS address (a small VPS is
+   enough). It draws every screen and serves the web app.
+3. The frame, on home Wi-Fi, keeps asking the server "anything new?" and
+   shows whatever picture comes back. Nothing in the home has to be opened to
+   the internet.
+4. Anyone with the link and access code can send a drawing or a photo, or
+   change what the frame shows, from a phone.
+5. Later firmware updates reach the frame over Wi-Fi (optional, signed).
+
+## The web app
+
+| Dashboard | Draw a message |
+|---|---|
+| ![Dashboard tab](docs/img/app-today.png) | ![Draw tab](docs/img/app-draw.png) |
+
+| Settings, with six colour themes | On a phone |
+|---|---|
+| ![Settings](docs/img/app-settings.png) | <img src="docs/img/app-phone.png" width="300" alt="Phone view"> |
+
+The name, tagline and colour theme are set in the app, so each frame gets
+its own look without editing code.
+
+## Hardware
+
+- Panel: Seeed 13.3" E Ink Spectra 6, 1200x1600 portrait, 6 colours
+  (black/white/red/green/blue/yellow). No partial refresh: every update is a
+  full ~30 s flashing cycle.
+- Controller: XIAO ePaper Display Board EE02 (XIAO ESP32-S3 Plus), powered
+  over USB-C and left on.
+
+## The frame and the case
+
+![Exploded view](docs/img/exploded.png)
+
+The panel sits in an ordinary 30 × 40 cm picture frame behind a mat. Four
+3D-printed corner keys hold it in place. Its flex cable passes through a slot
+in the backboard to a 3D-printed case on the back, which holds the EE02
+driver board and brings its three buttons and power switch to the edge.
+
+The parametric CAD sources are in `hardware/cadai/`, with the printable
+parts as STEP files in `hardware/cadai/imported/`. See `hardware/README.md` for the part list. The case
+design is still being revised, so check the fit before printing a batch.
+
+## How it works
+
+- `server/` is a Python (FastAPI) app. It renders each mode to a 1200x1600
+  image, dithers it to the panel's 6 inks and serves it as packed 4-bit data.
+  It also serves the web app used to send messages, upload photos and change
+  settings.
+- `eink_frame/` is the firmware. It holds a long-poll against the server
+  (`/api/wait/<mode>`), so new content starts drawing about 1 s after it
+  exists. The last frame of each mode is cached in PSRAM and on FATFS, so
+  switching modes is quick and survives a power cut.
+- One server copy serves one frame. Run one copy per frame (see `deploy/`).
+
+## Server setup
+
+```bash
+cd server
+python -m venv venv && . venv/bin/activate
+pip install -r requirements.txt
+pip install playwright && playwright install chromium   # optional, nicer dashboard
+export GIFT_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export PUBLIC_BASE_URL="https://frame.example.org"
+uvicorn app:app --host 127.0.0.1 --port 8080
+```
+
+Configuration is by environment variable:
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `GIFT_TOKEN` | yes | Shared secret for the web app and the frame. The server refuses to start without it. |
+| `PUBLIC_BASE_URL` | for real use | Address people reach the server at. Used in QR codes and the Spotify redirect. |
+| `DATA_DIR` | no | Where photos, settings and logins are stored. Default: `server/data`. |
+| `FIRMWARE_DIR` | no | Where signed firmware builds for over-the-air update are placed. Default: `<DATA_DIR>/firmware`. |
+| `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | no | Enables the Spotify mode. Register `<PUBLIC_BASE_URL>/spotify/callback` as redirect URI. |
+
+Put it behind HTTPS with a reverse proxy. `deploy/` has a systemd unit, an
+env file template and a Caddy example, including how to run several frames
+behind one address. Open the web app at `<PUBLIC_BASE_URL>/?token=<GIFT_TOKEN>`
+and set the name, town and widgets there.
+
+## Firmware setup
+
+1. Copy `eink_frame/config.h.example` to `eink_frame/config.h`. You can
+   fill in the Wi-Fi, `SERVER_URL` and `AUTH_TOKEN` (the same value as
+   `GIFT_TOKEN`), or leave them out and enter them on the frame's setup page.
+2. Build and flash (see "Build & flash" below).
+
+Wi-Fi, server address and access code are stored on the frame itself.
+`config.h` only provides the values for the very first start, so the same
+firmware build works on every frame and an update never changes them.
+
+Using the frame:
+
+- Buttons: GPIO 3 / 5 = previous / next mode, GPIO 2 = OK (next photo, or
+  force a refresh). The LED is on while the frame is busy.
+- Long-press any button (~1.2 s): the frame shows a QR code that opens the
+  web app, so anyone standing at the frame can connect.
+- Setup page: the frame opens a hotspot (`GiftFrame-Setup` / `giftframe`
+  unless changed in `config.h`) and shows two QR codes. Join it and a page
+  opens (http://192.168.4.1) where you set the Wi-Fi network, the server
+  address and the access code. It appears:
+  - when the stored Wi-Fi fails at boot (~25 s). The frame keeps retrying
+    the old network every 3 min, and reboots into setup after 15 min offline;
+  - when Wi-Fi, server address or access code have never been set;
+  - when you hold the OK button for 2 s while powering the frame on. Any
+    button, or 15 minutes, leaves it again without changes.
+
+## Over-the-air firmware updates
+
+Optional. Once a frame has been flashed over USB with a firmware that
+contains your public key, later builds can be installed over Wi-Fi.
+
+One-time setup:
+
+```bash
+pip install cryptography
+python tools/ota.py keygen
+```
+
+This writes the private key to `ota_key.local.pem` (git-ignored; back it up
+and keep it private) and prints an `OTA_PUBLIC_KEY` line. Paste that line
+into `eink_frame/config.h` and flash the frame over USB.
+
+Publishing a new build:
+
+1. Raise `FW_VERSION` in `eink_frame/version.h` by one.
+2. Compile with `--output-dir build`, then sign:
+   `python tools/ota.py sign build/eink_frame.ino.bin`
+3. Copy `firmware_out/frame-<N>.bin` and `frame-<N>.sig` into the server's
+   `FIRMWARE_DIR`.
+
+How it behaves:
+
+- The frame checks at boot and every 6 hours, downloads a higher build into
+  its spare slot, verifies the signature, restarts and redraws.
+- A new build must reach the server within 10 minutes of starting. If it
+  does not (crash, cannot join Wi-Fi), the frame returns to the previous
+  build and ignores that build number from then on; publish the fix under
+  the next number.
+- There is no upload page on purpose: the web-app token is shared with
+  everyone near the frame, so builds are placed on the server as files.
+- `GET /api/status` reports the build each frame last announced
+  (`fw_version`).
+- A frame whose `config.h` has no `OTA_PUBLIC_KEY` never updates itself.
+
+## Security notes
+
+- The token travels in the web app's address (`?token=...`), so it can end up
+  in browser history and proxy logs. Treat the link like a password.
+- The firmware does not verify the server's TLS certificate
+  (`setInsecure()`). Frames are not secret, but a network attacker could
+  read the token.
+- Over-the-air firmware is accepted only if it is signed with your key
+  (see below), so this weakness does not let anyone replace the firmware.
+
+## Licence
+
+MIT, see `LICENSE`. `eink_frame/frame_qrcode.[ch]` is the
+[ricmoo/QRCode](https://github.com/ricmoo/QRCode) library (MIT, renamed
+because the ESP32 core ships a conflicting `qrcode.h`).
+
+## Dashboard rendering
+
+The dashboard is designed in HTML/CSS (`server/html_dash.py`) and rendered to a
+1200x1600 screenshot by headless Chromium (Playwright, spawned as a subprocess
+via `render_html.py`), then dithered like any image. `server/widgets.py` (PIL)
+is the automatic fallback if Chromium fails. E-ink design rules learned:
+warm gradients (red/orange/yellow) dither beautifully; flat tints halftone
+evenly; purple/pink/navy gradients turn to noise (no purple ink); text and
+hairlines stay pure black/white — `_snap_neutrals()` forces near-gray pixels
+to b/w before dithering so type stays print-sharp; gauge rings use exact ink
+colors (zero dither). Widget layout is user-composed in the app (Dashboard tab).
+
+## Sketches
+
+- `eink_dashboard/` — mock dashboard drawn with Seeed_GFX primitives
+- `eink_photo/` — full-screen dithered image (`image.h` generated by `img2epaper.py`)
+- `img2epaper.py` — dithers any jpg/png (or `--generate` sunset test scene) to the
+  panel's 6 colors and emits a packed 4-bit C header + preview PNG
+
+## Build & flash
+
+Library: [Seeed_GFX](https://github.com/Seeed-Studio/Seeed_GFX) cloned into your Arduino `libraries` folder. Each sketch needs a `driver.h` with:
+
+```cpp
+#define BOARD_SCREEN_COMBO 510   // 13.3" six-color ePaper (T133A01)
+#define USE_XIAO_EPAPER_DISPLAY_BOARD_EE02
+```
+
+```bash
+arduino-cli compile -b "esp32:esp32:XIAO_ESP32S3_Plus:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB" <sketch_dir>
+arduino-cli upload  -b "esp32:esp32:XIAO_ESP32S3_Plus:PSRAM=opi,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB" -p <port> <sketch_dir>
+```
+
+Verified memory: 16 MB flash, 8 MB PSRAM, 512 KB SRAM (~330 KB usable heap).
+The config above gives 3 MB app + 9.9 MB FATFS for data (e.g. ~10 native-format slides).
+
+Gotchas (learned the hard way):
+
+- The board definition's **defaults are inconsistent**: FlashSize defaults to 8M while
+  PartitionScheme defaults to a 16 MB layout -> boot loop (`Failed to verify partition
+  table`). The chip is physically 16 MB; always pass `FlashSize=16M` together with a
+  16 MB partition scheme (or, if staying at 8 MB, `PartitionScheme=default_8MB`).
+- **PSRAM must be `opi`** — the 1200x1600 framebuffer doesn't fit internal RAM.
+- The board enumerates on USB only after the EE02 power switch is ON; press reset if
+  it shows `Device Descriptor Request Failed`.
+- In colorful-ePaper mode Seeed_GFX redefines colors as 4-bit codes:
+  `TFT_BLACK=0xF, TFT_WHITE=0x0, TFT_GREEN=0x2, TFT_YELLOW=0xB, TFT_BLUE=0xD, TFT_RED=0x6`.
+  `pushImage` on the 4-bit framebuffer expects **packed nibble data** (2 px/byte,
+  high nibble = left pixel), NOT RGB565 — 960 kB per full frame.
+- Opening the serial port resets the board (native USB CDC), which re-runs the
+  sketch and triggers another full refresh.

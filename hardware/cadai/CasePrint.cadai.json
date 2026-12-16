@@ -1,0 +1,79 @@
+{
+  "cadai": 1,
+  "name": "CasePrint",
+  "units": "mm",
+  "created": "2026-12-13T22:15:23+00:00",
+  "modified": "2026-12-14T21:29:54+00:00",
+  "rollback": null,
+  "params": {},
+  "views": {},
+  "comments": [],
+  "body_materials": {
+    "CaseBase": "pla",
+    "CaseLid": "pla",
+    "Plungers": "pla",
+    "Slider": "pla",
+    "AntennaPlate": "pla"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f7",
+      "type": "import",
+      "name": "Imported3",
+      "suppressed": false,
+      "params": {
+        "file": "imported/Plungers.step",
+        "x": 165.0,
+        "name": "Plungers"
+      }
+    },
+    {
+      "id": "f10",
+      "type": "import",
+      "name": "Imported5",
+      "suppressed": false,
+      "params": {
+        "file": "imported/CaseBase.step",
+        "name": "CaseBase"
+      }
+    },
+    {
+      "id": "f12",
+      "type": "import",
+      "name": "Imported1",
+      "suppressed": false,
+      "params": {
+        "file": "imported/CaseLid.step",
+        "x": 80.0,
+        "name": "CaseLid"
+      }
+    },
+    {
+      "id": "f13",
+      "type": "import",
+      "name": "Imported2",
+      "suppressed": false,
+      "params": {
+        "file": "imported/AntennaPlate.step",
+        "x": 150.0,
+        "y": -70.0,
+        "name": "AntennaPlate"
+      }
+    },
+    {
+      "id": "f15",
+      "type": "import",
+      "name": "Imported4",
+      "suppressed": false,
+      "params": {
+        "file": "imported/Slider.step",
+        "x": 165.0,
+        "name": "Slider"
+      }
+    }
+  ]
+}

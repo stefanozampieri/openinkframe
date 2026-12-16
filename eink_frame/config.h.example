@@ -1,0 +1,23 @@
+// Copy this file to config.h (config.h is gitignored).
+//
+// Everything here is optional. These values are only first-boot defaults:
+// the frame copies them into its own storage the first time it starts and
+// uses the stored copy from then on. Whatever is left out is asked for on
+// the frame's setup page (it opens by itself when something is missing; hold
+// the OK button for 2 s while powering on to open it again later).
+#define WIFI_SSID   "your-wifi-name"
+#define WIFI_PASS   "your-wifi-password"
+
+// the gift-frame server (behind HTTPS) and its GIFT_TOKEN
+#define SERVER_URL  "https://frame.example.com"
+#define AUTH_TOKEN  "long-random-token"
+
+// optional: setup-hotspot name and password (8+ characters), shown on the
+// panel as a QR code when the frame cannot reach its Wi-Fi
+// #define AP_SSID "GiftFrame-Setup"
+// #define AP_PASS "giftframe"
+
+// optional: over-the-air firmware updates. Run `python tools/ota.py keygen`
+// and paste the line it prints here. Without it the frame never updates
+// itself and firmware can only be changed over USB.
+// #define OTA_PUBLIC_KEY "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"

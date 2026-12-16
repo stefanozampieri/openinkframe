@@ -1,0 +1,134 @@
+{
+  "cadai": 1,
+  "name": "Spacer",
+  "units": "mm",
+  "created": "2026-12-08T00:31:04+00:00",
+  "modified": "2026-12-08T00:44:35+00:00",
+  "rollback": null,
+  "params": {
+    "FW": 300,
+    "FH": 400
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c1",
+      "kind": "body",
+      "text": "0.85 mm filler sheet (card or 0.8 mm PETG) the same thickness as the panel, so the mat and glass lie flat. Pocket = panel outline + 0.5 mm all round, plus the flex area below it. Front is +Z.",
+      "anchor": {
+        "body": "Spacer",
+        "center": [
+          150.0,
+          200.0,
+          0.425
+        ],
+        "volume": 48154.319
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-08T00:33:17+00:00"
+    }
+  ],
+  "body_materials": {
+    "Spacer": "mat-board"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {},
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": "FW",
+            "h": "FH",
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f2",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": 0.85,
+        "merge": false,
+        "body": "Spacer"
+      }
+    },
+    {
+      "id": "f3",
+      "type": "sketch",
+      "name": "Sketch2",
+      "suppressed": false,
+      "params": {
+        "plane": "face:top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 45.1,
+            "y": 53.0,
+            "w": 209.8,
+            "h": 285.7,
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch2",
+        "direction": "normal",
+        "through_all": true,
+        "distance": 10.0
+      }
+    },
+    {
+      "id": "f5",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "face:top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 84,
+            "y": 23,
+            "w": 142,
+            "h": 31
+          }
+        ]
+      }
+    },
+    {
+      "id": "f6",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "through_all": true,
+        "distance": 10.0
+      }
+    }
+  ]
+}

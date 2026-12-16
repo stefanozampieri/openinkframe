@@ -1,0 +1,129 @@
+{
+  "cadai": 1,
+  "name": "Backboard",
+  "units": "mm",
+  "created": "2026-12-08T00:26:59+00:00",
+  "modified": "2026-12-08T00:43:24+00:00",
+  "rollback": null,
+  "params": {
+    "FW": 300,
+    "FH": 400,
+    "BT": 3
+  },
+  "views": {},
+  "comments": [
+    {
+      "id": "c2",
+      "kind": "body",
+      "text": "Debex 30 x 40 clip-frame backing board, MDF. 3 mm thickness is assumed from the 5 mm total listed for this type of frame (Deknudt S200K9) minus 2 mm glass: measure yours. Front is +Z. The 34 x 3 slot at Y 29 to 32 lets the narrow end of the panel's FPC tail through to the adapter on the back.",
+      "anchor": {
+        "body": "Backboard",
+        "center": [
+          150.0,
+          200.0,
+          1.5
+        ],
+        "volume": 359694.0
+      },
+      "feature": "Boss-Extrude1",
+      "tags": [],
+      "created": "2026-12-08T00:42:57+00:00"
+    }
+  ],
+  "body_materials": {
+    "Backboard": "mdf"
+  },
+  "body_mass": {},
+  "body_transparency": {},
+  "appearances": [],
+  "mounts": {
+    "front": {
+      "pos": [
+        150.0,
+        200.0,
+        3.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "back": {
+      "pos": [
+        150.0,
+        200.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    }
+  },
+  "features": [
+    {
+      "id": "f1",
+      "type": "sketch",
+      "name": "Sketch1",
+      "suppressed": false,
+      "params": {
+        "plane": "Top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 0.0,
+            "y": 0.0,
+            "w": "FW",
+            "h": "FH",
+            "center": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4",
+      "type": "extrude",
+      "name": "Boss-Extrude1",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch1",
+        "direction": "normal",
+        "distance": "BT",
+        "merge": false,
+        "body": "Backboard"
+      }
+    },
+    {
+      "id": "f5",
+      "type": "sketch",
+      "name": "Sketch3",
+      "suppressed": false,
+      "params": {
+        "plane": "face:top",
+        "entities": [
+          {
+            "type": "rect",
+            "x": 84,
+            "y": 29,
+            "w": 34,
+            "h": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "f6",
+      "type": "cut_extrude",
+      "name": "Cut-Extrude2",
+      "suppressed": false,
+      "params": {
+        "sketch": "Sketch3",
+        "direction": "normal",
+        "through_all": true,
+        "distance": 10.0
+      }
+    }
+  ]
+}
