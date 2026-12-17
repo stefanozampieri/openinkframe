@@ -5,6 +5,15 @@ dashboard (weather, calendar), photos, museum art, the song playing on
 Spotify, or a message sent from a phone. Everything is drawn by a small
 server; the frame only downloads finished pictures and displays them.
 
+**What you need to buy:**
+
+- the screen and its controller: Seeed's
+  [XIAO ePaper DIY Kit EE02 for 13.3" Spectra 6](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html);
+- a picture frame: this build uses a
+  [Debex 30 × 40 cm clip-on frame](https://www.galaxus.ch/fr/s14/product/debex-cadre-photo-a-clipser-30-x-40-cm-cadre-photo-8364441);
+- a USB-C power supply, and a 3D printer (or a print service) for the case
+  and corner keys in `hardware/`.
+
 ![How the pieces fit together](docs/img/setup.png)
 
 In one glance:
@@ -49,7 +58,9 @@ its own look without editing code.
 
 ![Exploded view](docs/img/exploded.png)
 
-The panel sits in an ordinary 30 × 40 cm picture frame behind a mat. Four
+The panel sits in an ordinary 30 × 40 cm picture frame (a
+[Debex clip-on frame](https://www.galaxus.ch/fr/s14/product/debex-cadre-photo-a-clipser-30-x-40-cm-cadre-photo-8364441))
+behind a mat. Four
 3D-printed corner keys hold it in place. Its flex cable passes through a slot
 in the backboard to a 3D-printed case on the back, which holds the EE02
 driver board and brings its three buttons and power switch to the edge.
