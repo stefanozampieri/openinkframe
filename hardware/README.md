@@ -15,11 +15,14 @@ CAD for the frame's printed parts. See the exploded view in the main README.
 
 ## Bought parts
 
-- Picture frame, 30 × 40 cm, with glass, mat and backboard. The mat window
+- Picture frame, 30 × 40 cm, with glass, mat and backboard. The reference
+  build uses this [Debex clip-on frame](https://www.galaxus.ch/fr/s14/product/debex-cadre-photo-a-clipser-30-x-40-cm-cadre-photo-8364441);
+  the corner keys are sized for its 300 × 400 mm inside. The mat window
   and the backboard slot for the flex cable are cut by hand; their sizes are
   in `cadai/Mat.cadai.json` and `cadai/Backboard.cadai.json`.
-- Seeed 13.3" E Ink Spectra 6 panel (T133A01), 208.8 × 284.7 mm.
-- Seeed XIAO ePaper Display Board EE02 with a XIAO ESP32-S3 Plus.
+- Seeed 13.3" E Ink Spectra 6 panel (T133A01), 208.8 × 284.7 mm, and the
+  XIAO ePaper Display Board EE02 with a XIAO ESP32-S3 Plus. Both come in the
+  [XIAO ePaper DIY Kit EE02 for 13.3" Spectra 6](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html).
 
 ## CAD sources (`cadai/`)
 
@@ -31,5 +34,6 @@ opens without them, minus the XIAO model and the board texture.
 
 ## Status
 
-Work in progress. The case and keys were last revised in December 2026 and
-have not been through a final fit check.
+Work in progress. The frame and corner keys were last revised on
+17 December 2026, the case on 15 December 2026. Check the fit on your own
+frame before printing a batch.

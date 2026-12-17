@@ -40,6 +40,10 @@ its own look without editing code.
   full ~30 s flashing cycle.
 - Controller: XIAO ePaper Display Board EE02 (XIAO ESP32-S3 Plus), powered
   over USB-C and left on.
+- Panel and controller were bought together as Seeed's
+  [XIAO ePaper DIY Kit EE02 for 13.3" Spectra 6](https://www.seeedstudio.com/XIAO-ePaper-DIY-Kit-EE02-for-13-3-Spectratm-6-E-Ink.html).
+- Picture frame: a [Debex 30 × 40 cm clip-on frame](https://www.galaxus.ch/fr/s14/product/debex-cadre-photo-a-clipser-30-x-40-cm-cadre-photo-8364441).
+  The CAD in `hardware/` is fitted to this one.
 
 ## The frame and the case
 

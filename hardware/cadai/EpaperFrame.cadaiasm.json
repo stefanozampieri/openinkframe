@@ -4,7 +4,7 @@
   "uuid": "df1ad9e6b2d841f2af5e753094cb8731",
   "units": "mm",
   "created": "2026-12-08T00:36:07Z",
-  "modified": "2026-12-14T23:59:18Z",
+  "modified": "2026-12-17T19:56:51Z",
   "params": {},
   "views": {},
   "comments": [],
@@ -13,8 +13,7 @@
       "id": "i1",
       "part": "Backboard.cadai.json",
       "name": "Backboard<1>",
-      "fixed": true,
-      "transparency": 60.0
+      "fixed": true
     },
     {
       "id": "i2",
@@ -65,7 +64,8 @@
         0.0,
         0.0,
         3.85
-      ]
+      ],
+      "transparency": 60.0
     },
     {
       "id": "i6",

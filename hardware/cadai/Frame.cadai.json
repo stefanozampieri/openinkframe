@@ -3,7 +3,7 @@
   "name": "Frame",
   "units": "mm",
   "created": "2026-12-13T15:20:01+00:00",
-  "modified": "2026-12-13T15:38:09+00:00",
+  "modified": "2026-12-17T19:56:16+00:00",
   "rollback": null,
   "params": {
     "FW": 300,
@@ -12,16 +12,16 @@
     "PD": 22,
     "LT": 5,
     "ZG": 6.85,
-    "RW": 295,
-    "RH": 395,
+    "RW": 300,
+    "RH": 400,
     "RB": 7.5
   },
   "views": {},
   "comments": [
     {
-      "id": "c4",
+      "id": "c5",
       "kind": "body",
-      "text": "Wooden frame. MEASURED by the user - inside 295 x 395 between the rebate walls (RW, RH), section 12 wide from the outside to the sight edge (PW), 7.5 from the outside to the rebate wall (RB), 22 deep (PD). Still assumed - lip thickness 5 (LT), pine. Centred on the 300 x 400 stack, which is 5 mm too big for it each way until the glass, mat and backboard are measured. Front is +Z.",
+      "text": "Wooden frame. MEASURED by the user - inside 300 x 400 between the rebate walls (the 300 x 400 glass and backboard fit in), section 12 wide from the outside to the sight edge, 7.5 from the outside to the rebate wall, 22 deep. Still assumed - lip thickness 5 (LT), pine. Front is +Z.",
       "anchor": {
         "body": "Frame",
         "center": [
@@ -29,11 +29,11 @@
           200.0,
           0.85
         ],
-        "volume": 263295.0
+        "volume": 267045.0
       },
       "feature": "Boss-Extrude1",
       "tags": [],
-      "created": "2026-12-13T15:38:09+00:00"
+      "created": "2026-12-17T19:56:16+00:00"
     }
   ],
   "body_materials": {
