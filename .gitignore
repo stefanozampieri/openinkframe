@@ -27,3 +27,4 @@ venv/
 *.local.pem
 firmware_out/
 build/
+eink_frame/config.*.local.h
