@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Frame">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="__GF_BASE__/apple-touch-icon.png">
 <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23c67139'/%3E%3Crect x='17' y='11' width='30' height='42' rx='7' fill='none' stroke='%23f5ead8' stroke-width='5'/%3E%3Cpath d='M32 40 24.5 32.5A5.3 5.3 0 0 1 32 25a5.3 5.3 0 0 1 7.5 7.5z' fill='%23f5ead8'/%3E%3C/svg%3E">
 <title>Gift Frame</title>
 <script>
@@ -223,6 +223,19 @@ section[hidden] { display: none; }
 .ghostbtn:hover { background: var(--color-accent-100); }
 
 /* ---- widgets ---- */
+.acch { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--color-divider);
+  font-family: "Caprasimo", system-ui, sans-serif; font-weight: 400; font-size: 18px; }
+.accrow { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+.keyout { display: flex; flex-direction: column; gap: 9px; align-items: flex-start;
+  padding: 14px; border-radius: 16px; background: var(--color-accent-100); font-size: 14px; }
+.keyout code { word-break: break-all; font-size: 13px; user-select: all; }
+.keyrow { display: flex; align-items: center; gap: 9px; padding: 8px 9px 8px 14px;
+  border-radius: 14px; border: 1px solid var(--color-divider); font-size: 14px; }
+.keyrow span { color: var(--color-neutral-700); font-size: 12.5px; margin-left: auto; }
+/* family invite: only Draw and Photo, no settings */
+body.guest #gearbtn, body.guest .modebtn[data-m="dashboard"],
+body.guest .modebtn[data-m="spotify"], body.guest .modebtn[data-m="calendar"],
+body.guest .artbox, body.guest #p-photo .shufflerow, body.guest #rotatehint { display: none; }
 .wlist { display: flex; flex-direction: column; gap: 7px; }
 .wrow { display: flex; align-items: center; gap: 9px; padding: 7px 9px 7px 14px;
         border-radius: 999px; border: 1px solid var(--color-divider); background: #fff; }
@@ -590,16 +603,59 @@ details.more > *:not(summary) { margin-top: 13px; }
     <div class="framefacts">
       <b>The frame</b>
       <span>13.3" e-ink · 1200 × 1600 · six inks. Every change takes about 40 seconds
-      to settle. Long-press any button on the frame for a QR code that lets anyone
-      nearby open this app.</span>
+      to settle. Hold any button on the frame for two seconds to show the family
+      invite as a QR code.</span>
     </div>
     <button class="sendbtn" id="savesettings" style="justify-content:center">Save</button>
+
+    <h4 class="acch">Family invite</h4>
+    <p class="hint">Anyone with this link can send drawings and photos. They cannot
+    open these settings.</p>
+    <input class="textinput" id="inviteurl" readonly>
+    <div class="accrow">
+      <button class="pillbtn" id="invitecopy">Copy link</button>
+      <button class="ghostbtn" id="inviterenew">New link</button>
+    </div>
+
+    <h4 class="acch">Password</h4>
+    <input class="textinput" id="pwcur" type="password" placeholder="current password" autocomplete="current-password">
+    <input class="textinput" id="pwnew" type="password" placeholder="new password (8 characters or more)" autocomplete="new-password">
+    <div class="accrow">
+      <button class="pillbtn" id="pwsave">Change password</button>
+      <button class="ghostbtn" id="logout">Log out</button>
+    </div>
+    <p class="hint">Forgotten it? Hold the first button on the frame for eight
+    seconds and scan the code it shows.</p>
+
+    <h4 class="acch">Keys for scripts</h4>
+    <p class="hint">A key lets a program send pictures to the frame, nothing else.
+    <span id="apiurl"></span></p>
+    <div class="wlist" id="keylist"></div>
+    <div class="accrow">
+      <input class="textinput" id="keyname" maxlength="40" placeholder="name, e.g. holiday photos" style="flex:1;min-width:150px">
+      <button class="pillbtn" id="keyadd">Create key</button>
+    </div>
+    <div class="keyout" id="keyout" hidden>
+      <b>Copy this key now. It is shown only once.</b>
+      <code id="keyval"></code>
+      <button class="pillbtn" id="keycopy">Copy key</button>
+    </div>
   </div>
 </div>
 
 <script>
-const token = new URLSearchParams(location.search).get('token') || '';
-const api = (p) => p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+// BASE: path this frame is served under ("" or e.g. "/mom"). ROLE: 'owner' or
+// 'guest' (family invite: can draw and add photos, cannot change settings).
+const BASE = '__GF_BASE__', ROLE = '__GF_ROLE__';
+const api = (p) => BASE + p;
+document.body.classList.add(ROLE);
+// a session that ended (password changed, invite renewed) goes back to login
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...a) => {
+  const r = await _fetch(...a);
+  if (r.status === 401) location.reload();
+  return r;
+};
 
 const INKS = [
   { hex: '#000000', name: 'black' }, { hex: '#ffffff', name: 'white' },
@@ -649,7 +705,7 @@ function refreshStage(delay) {
   clearTimeout(window._sh);
   window._sh = setTimeout(() => {
     if (mode === 'message') return;
-    stageimg.src = api('/api/preview/' + mode + '.png') + '&t=' + Date.now();
+    stageimg.src = api('/api/preview/' + mode + '.png') + '?t=' + Date.now();
   }, delay || 0);
 }
 function setMode(m) {
@@ -819,7 +875,7 @@ async function loadPhotos() {
       await fetch(api('/api/photos/' + encodeURIComponent(name)), { method: 'DELETE' });
       toast('Removed'); loadPhotos(); refreshStage(800);
     };
-    d.append(rm);
+    if (ROLE === 'owner') d.append(rm);
     const dl = document.createElement('button'); dl.className = 'dl';
     dl.title = 'Save to your photos';
     dl.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>';
@@ -1013,7 +1069,7 @@ async function loadSpotify() {
   document.getElementById('spdisconnect').hidden = !s.connected;
 }
 document.getElementById('spconnect').onclick = () => {
-  window.open('/spotify/login?token=' + encodeURIComponent(token), '_blank');
+  window.open(api('/spotify/login'), '_blank');
   toast('Finish the login in the new tab');
 };
 document.getElementById('spdisconnect').onclick = async () => {
@@ -1217,6 +1273,7 @@ async function openSettings(focusCalendar) {
   document.getElementById('calresult').textContent = '';
   document.getElementById('appleresult').textContent = '';
   backdrop.classList.add('open');
+  loadAccess();
   loadAppleState();
   if (focusCalendar) document.getElementById('appleuser').focus();
 }
@@ -1362,6 +1419,63 @@ document.getElementById('savesettings').onclick = async () => {
   if (mode === 'calendar') loadCalendar();
   refreshStage(1500);
 };
+
+/* ---------- access: invite link, password, script keys ---------- */
+async function postJSON(path, body, method) {
+  const r = await fetch(api(path), { method: method || 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { toast(j.detail || 'Error'); return null; }
+  return j;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('Copied'); }
+  catch (e) { toast('Select the text and copy it by hand'); }
+}
+async function loadAccess() {
+  const a = await (await fetch(api('/api/auth/info'))).json();
+  document.getElementById('inviteurl').value = a.invite_url;
+  document.getElementById('apiurl').textContent = 'Send to ' + a.api_url;
+  const box = document.getElementById('keylist');
+  box.innerHTML = '';
+  for (const k of a.keys) {
+    const row = document.createElement('div'); row.className = 'keyrow';
+    const b = document.createElement('b'); b.textContent = k.name;
+    const sp = document.createElement('span');
+    sp.textContent = k.last_used ? 'last used ' + k.last_used : 'never used';
+    const rm = document.createElement('button'); rm.className = 'ghostbtn'; rm.textContent = 'Delete';
+    rm.onclick = async () => {
+      if (!confirm('Delete the key "' + k.name + '"? Programs using it stop working.')) return;
+      await fetch(api('/api/auth/keys/' + k.id), { method: 'DELETE' });
+      loadAccess();
+    };
+    row.append(b, sp, rm); box.append(row);
+  }
+}
+document.getElementById('invitecopy').onclick = () => copyText(document.getElementById('inviteurl').value);
+document.getElementById('inviterenew').onclick = async () => {
+  if (!confirm('Make a new invite link? Everyone who joined with the old one is signed out.')) return;
+  const j = await postJSON('/api/auth/invite/renew');
+  if (j) { document.getElementById('inviteurl').value = j.invite_url; toast('New link ready'); }
+};
+document.getElementById('pwsave').onclick = async () => {
+  const cur = document.getElementById('pwcur'), nw = document.getElementById('pwnew');
+  const j = await postJSON('/api/auth/password', { current: cur.value, new: nw.value });
+  if (j) { cur.value = ''; nw.value = ''; toast('Password changed'); }
+};
+document.getElementById('logout').onclick = async () => {
+  await postJSON('/api/auth/logout'); location.reload();
+};
+document.getElementById('keyadd').onclick = async () => {
+  const j = await postJSON('/api/auth/keys', { name: document.getElementById('keyname').value });
+  if (!j) return;
+  document.getElementById('keyname').value = '';
+  document.getElementById('keyval').textContent = j.key;
+  document.getElementById('keyout').hidden = false;
+  loadAccess();
+};
+document.getElementById('keycopy').onclick = () => copyText(document.getElementById('keyval').textContent);
 
 setMode('message');
 setInterval(() => { if (mode !== 'message') refreshStage(0); }, 60000);

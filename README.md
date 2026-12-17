@@ -15,8 +15,9 @@ In one glance:
 3. The frame, on home Wi-Fi, keeps asking the server "anything new?" and
    shows whatever picture comes back. Nothing in the home has to be opened to
    the internet.
-4. Anyone with the link and access code can send a drawing or a photo, or
-   change what the frame shows, from a phone.
+4. The owner logs in with a password. Family members open an invite link, or
+   scan the QR code the frame shows, and can then send drawings and photos.
+   Scripts can push pictures with an API key.
 5. Later firmware updates reach the frame over Wi-Fi (optional, signed).
 
 ## The web app
@@ -81,25 +82,57 @@ Configuration is by environment variable:
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `GIFT_TOKEN` | yes | Shared secret for the web app and the frame. The server refuses to start without it. |
-| `PUBLIC_BASE_URL` | for real use | Address people reach the server at. Used in QR codes and the Spotify redirect. |
+| `GIFT_TOKEN` | yes | The frame's device code, also flashed into the frame. People never type it. The server refuses to start without it. |
+| `PUBLIC_BASE_URL` | for real use | Address people reach the server at. Used in QR codes, links and the Spotify redirect. May include a path (`https://frames.example.org/mom`) when the reverse proxy strips it. |
 | `DATA_DIR` | no | Where photos, settings and logins are stored. Default: `server/data`. |
 | `FIRMWARE_DIR` | no | Where signed firmware builds for over-the-air update are placed. Default: `<DATA_DIR>/firmware`. |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | no | Enables the Spotify mode. Register `<PUBLIC_BASE_URL>/spotify/callback` as redirect URI. |
 
 Put it behind HTTPS with a reverse proxy. `deploy/` has a systemd unit, an
 env file template and a Caddy example, including how to run several frames
-behind one address. Open the web app at `<PUBLIC_BASE_URL>/?token=<GIFT_TOKEN>`
-and set the name, town and widgets there.
+behind one address.
+
+## Who can do what
+
+| Who | How they get in | What they can do |
+|---|---|---|
+| Owner | Password, chosen at first setup, changed in Settings | Everything |
+| Family | Invite link from Settings, or the QR code on the frame | Send drawings and photos, show a photo |
+| Scripts | API key created in Settings | Push a picture or a text message |
+| The frame | Its device code (`GIFT_TOKEN`) | Fetch pictures and firmware |
+
+- **First setup:** hold any button on the frame for two seconds. While the
+  frame has no owner it shows a one-time QR code; scan it and choose the
+  password. Without the frame at hand, run `python manage.py setup-link`
+  on the server.
+- **Family:** copy the invite link from Settings, or let people scan the QR
+  code the frame shows on a two-second hold. "New link" in Settings signs
+  out everyone who used the old one.
+- **Forgotten password:** hold the first button (OK) for eight seconds and
+  scan the code. Whoever can reach the frame's buttons can therefore take
+  it over; that is intended for a picture frame in a home.
+- **Scripts:**
+
+  ```bash
+  curl -X POST "$URL/api/v1/photo" -H "Authorization: Bearer $KEY" \
+       -H "Content-Type: image/jpeg" --data-binary @picture.jpg
+  curl -X POST "$URL/api/v1/message" -H "Authorization: Bearer $KEY" \
+       -H "Content-Type: application/json" -d '{"text": "Dinner at 7"}'
+  ```
+
+  `photo` adds the picture and shows it at once; add `?show=0` to only add
+  it. `GET /api/v1/status` tells when the frame was last seen.
+
+The password and the API keys are stored as hashes in `<DATA_DIR>/auth.json`.
 
 ## Firmware setup
 
 1. Copy `eink_frame/config.h.example` to `eink_frame/config.h`. You can
-   fill in the Wi-Fi, `SERVER_URL` and `AUTH_TOKEN` (the same value as
-   `GIFT_TOKEN`), or leave them out and enter them on the frame's setup page.
+   fill in the Wi-Fi, `SERVER_URL` and `AUTH_TOKEN` (the device code, the
+   same value as `GIFT_TOKEN`), or leave them out and enter them on the frame's setup page.
 2. Build and flash (see "Build & flash" below).
 
-Wi-Fi, server address and access code are stored on the frame itself.
+Wi-Fi, server address and device code are stored on the frame itself.
 `config.h` only provides the values for the very first start, so the same
 firmware build works on every frame and an update never changes them.
 
@@ -112,10 +145,10 @@ Using the frame:
 - Setup page: the frame opens a hotspot (`GiftFrame-Setup` / `giftframe`
   unless changed in `config.h`) and shows two QR codes. Join it and a page
   opens (http://192.168.4.1) where you set the Wi-Fi network, the server
-  address and the access code. It appears:
+  address and the device code. It appears:
   - when the stored Wi-Fi fails at boot (~25 s). The frame keeps retrying
     the old network every 3 min, and reboots into setup after 15 min offline;
-  - when Wi-Fi, server address or access code have never been set;
+  - when Wi-Fi, server address or device code have never been set;
   - when you hold the OK button for 2 s while powering the frame on. Any
     button, or 15 minutes, leaves it again without changes.
 
@@ -151,7 +184,8 @@ How it behaves:
   does not (crash, cannot join Wi-Fi), the frame returns to the previous
   build and ignores that build number from then on; publish the fix under
   the next number.
-- There is no upload page on purpose: the web-app token is shared with
+- There is no upload page on purpose: firmware must not be replaceable from
+  the web app, whose login is shared with
   everyone near the frame, so builds are placed on the server as files.
 - `GET /api/status` reports the build each frame last announced
   (`fw_version`).
@@ -159,11 +193,16 @@ How it behaves:
 
 ## Security notes
 
-- The token travels in the web app's address (`?token=...`), so it can end up
-  in browser history and proxy logs. Treat the link like a password.
+- Logins are session cookies; nothing secret is in the web app's address.
+  The invite link and the one-time setup link are secrets while valid.
+- Physical access to the frame gives ownership (eight-second hold, see
+  above).
 - The firmware does not verify the server's TLS certificate
-  (`setInsecure()`). Frames are not secret, but a network attacker could
-  read the token.
+  (`setInsecure()`). A network attacker between frame and server could read
+  the device code, and with it request a password-reset code. Use a network
+  you trust until certificate checking is added.
+- Wrong passwords are slowed down after five tries. There is one owner
+  account per frame and no per-person accounts.
 - Over-the-air firmware is accepted only if it is signed with your key
   (see below), so this weakness does not let anyone replace the firmware.
 

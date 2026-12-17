@@ -746,9 +746,12 @@ def build_html(ctx, conf):
             f'</head><body><div class="grid">{"".join(cells)}</div></body></html>')
 
 
-def render_access(url):
-    """Full-screen 'scan to connect' page with a QR of the tokened app URL."""
+def render_access(url, title="Send to this frame",
+                  sub="drawings and photos, from your phone", action="scan to open"):
+    """Full-screen 'scan to connect' page with a QR of the given link."""
     import base64
+    import html as _html
+    title, sub, action = (_html.escape(t) for t in (title, sub, action))
     import io
 
     import qrcode
@@ -769,11 +772,11 @@ def render_access(url):
             '.amut { font-size:28px; font-weight:600; word-break:break-all;'
             '  max-width:1000px; text-align:center; }'
             '</style></head><body><div class="access">'
-            '<div class="ahero"><h1>Control this frame</h1>'
-            '<p>send messages, photos & more — from your phone</p></div>'
+            f'<div class="ahero"><h1>{title}</h1>'
+            f'<p>{sub}</p></div>'
             '<div class="abody">'
             f'<img src="data:image/png;base64,{b64}">'
-            '<div class="abig">scan to open</div>'
+            f'<div class="abig">{action}</div>'
             f'<div class="amut">{url}</div>'
             '</div></div></body></html>')
     return _snap_neutrals(_shoot(html))

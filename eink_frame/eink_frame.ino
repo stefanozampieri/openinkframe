@@ -214,13 +214,15 @@ bool downloadBody(HTTPClient &http, uint8_t *buf) {
   return got == FRAME_BYTES;
 }
 
-// long-press page: QR code with the tokened web-app link. Doesn't touch
-// gMode or the caches — the next button press / content change redraws.
-void showAccessPage() {
-  Serial.println("long press -> access QR page");
+// long-press pages, drawn by the server. "access": QR of the family invite
+// link (or of the first-time setup link while the frame has no owner).
+// "reset": QR of a one-time link to choose a new owner password.
+// Doesn't touch gMode or the caches: the next button press / content change redraws.
+void showAccessPage(const char *page) {
+  Serial.printf("long press -> %s QR page\n", page);
   digitalWrite(LED_BUILTIN, LED_ON);
   HTTPClient http; WiFiClientSecure sec; WiFiClient plain;
-  if (!httpBegin(http, sec, plain, gServer + "/api/frame/access")) return;
+  if (!httpBegin(http, sec, plain, gServer + "/api/frame/" + page)) return;
   if (http.GET() != 200) { http.end(); return; }
   uint8_t *buf = (uint8_t *)ps_malloc(FRAME_BYTES);
   if (!buf) { http.end(); return; }
@@ -371,7 +373,7 @@ String provisionForm(const String &options, const String &curSsid) {
          "<h2>Server</h2>"
          "<label>Server address</label><input name=url inputmode=url autocapitalize=off "
          "placeholder='https://frame.example.org' value='" + htmlEsc(gServer) + "'>"
-         "<label>Access code</label><input name=token autocapitalize=off autocomplete=off "
+         "<label>Device code</label><input name=token autocapitalize=off autocomplete=off "
          "placeholder='" + String(gToken.length() ? "(leave empty to keep the current one)"
                                                   : "the server's GIFT_TOKEN") + "'>"
          "<button>Save & restart</button></form>"
@@ -481,7 +483,7 @@ void provisioningMode(const String &staSsid, const String &staPass, bool manual)
       server.send(200, "text/html",
                   "<h2 style='font-family:sans-serif'>Server details missing.</h2>"
                   "<p style='font-family:sans-serif'>Enter the server address and the "
-                  "access code. <a href='/'>Back</a></p>");
+                  "device code. <a href='/'>Back</a></p>");
       return;
     }
     // "keep current" with a password typed = same network, new password
@@ -559,16 +561,21 @@ void handleButtons() {
   if (millis() - lastBtnMs < 400) return;   // debounce / double-trigger guard
   lastBtnMs = millis();
 
-  // held ~1.2 s (any button) -> show the access QR page instead
+  // held ~1.2 s (any button) -> show the invite QR page instead.
+  // OK held 8 s -> one-time QR to choose a new owner password: whoever can
+  // reach the frame's buttons can take it over, by design.
   int pin = (mask & (1 << 2)) ? BTN_NEXT : ((mask & (1 << 1)) ? BTN_PREV : BTN_OK);
   uint32_t t0 = millis();
-  bool longPress = false;
+  bool longPress = false, resetPress = false;
   while (digitalRead(pin) == LOW) {
-    if (millis() - t0 >= 1200) { longPress = true; break; }
+    uint32_t held = millis() - t0;
+    if (held >= 1200) longPress = true;
+    if (pin != BTN_OK && longPress) break;
+    if (held >= 8000) { resetPress = true; break; }
     delay(10);
   }
   if (longPress) {
-    showAccessPage();
+    showAccessPage(resetPress ? "reset" : "access");
     btnMask = 0;   // swallow any release bounce
     return;
   }

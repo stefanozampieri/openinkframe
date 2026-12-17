@@ -3,24 +3,19 @@ mom.example.org {
 	reverse_proxy 127.0.0.1:8091
 }
 
-# Alternative: several frames behind ONE address, told apart by their token.
-# Every request carries the token (X-Token header from the frame, ?token= from
-# the web app, ?state= on the Spotify return trip), so Caddy can pick the copy.
+# Alternative: several frames behind ONE address, each under its own path.
+# Set PUBLIC_BASE_URL=https://frames.example.org/mom (and .../gran) in the
+# env files, and SERVER_URL to the same value on each frame. handle_path
+# strips the prefix, so the app still sees /api/... and builds its own links
+# and cookies with the prefix from PUBLIC_BASE_URL.
 frames.example.org {
-	@mom_h header X-Token MOM_TOKEN
-	@mom_q query token=MOM_TOKEN
-	@mom_s query state=MOM_TOKEN
-	reverse_proxy @mom_h 127.0.0.1:8091
-	reverse_proxy @mom_q 127.0.0.1:8091
-	reverse_proxy @mom_s 127.0.0.1:8091
+	redir /mom /mom/
+	handle_path /mom/* {
+		reverse_proxy 127.0.0.1:8091
+	}
 
-	@gran_h header X-Token GRAN_TOKEN
-	@gran_q query token=GRAN_TOKEN
-	@gran_s query state=GRAN_TOKEN
-	reverse_proxy @gran_h 127.0.0.1:8092
-	reverse_proxy @gran_q 127.0.0.1:8092
-	reverse_proxy @gran_s 127.0.0.1:8092
-
-	# no token yet (login page, home-screen icon): any copy will do
-	reverse_proxy 127.0.0.1:8091
+	redir /gran /gran/
+	handle_path /gran/* {
+		reverse_proxy 127.0.0.1:8092
+	}
 }

@@ -3,7 +3,8 @@ small web UI to send messages / upload photos.
 
 Run:  uvicorn app:app --host 0.0.0.0 --port 8080
 Config: environment variables, see config.py (GIFT_TOKEN is required).
-Auth: web UI: /?token=..., device sends X-Token header.
+Auth: see auth.py. Owner password or family invite (session cookie),
+API key for scripts, X-Token header for the frame.
 """
 import base64
 import datetime
@@ -11,18 +12,20 @@ import os
 import re
 
 from fastapi import FastAPI, File, Header, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
+                               RedirectResponse, Response)
 
+import auth
 import config
 import modes
 import render
 
-TOKEN = config.TOKEN
+BASE = config.BASE_PATH      # "" or e.g. "/mom" when served under a path
 app = FastAPI(title="eink-gift-frame")
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
-LOGIN_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+CARD_PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Gift Frame</title>
 <meta name="theme-color" content="#f5ead8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23c67139'/%3E%3Crect x='17' y='11' width='30' height='42' rx='7' fill='none' stroke='%23f5ead8' stroke-width='5'/%3E%3Cpath d='M32 40 24.5 32.5A5.3 5.3 0 0 1 32 25a5.3 5.3 0 0 1 7.5 7.5z' fill='%23f5ead8'/%3E%3C/svg%3E">
@@ -42,25 +45,246 @@ input:focus{outline:3px solid #f6a06b;outline-offset:1px}
 button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:999px;background:#c67139;
 color:#f5ead8;font-family:"Caprasimo",system-ui,sans-serif;font-size:16px;cursor:pointer}
 button:hover{background:#b2622d}
-</style></head><body><form class="card" onsubmit="location.href='/?token='+encodeURIComponent(document.getElementById('t').value.trim());return false">
+.err{color:#a3341f;font-size:14px;min-height:20px;margin:10px 0 0}
+input+input{margin-top:10px}
+.small{font-size:13px;margin:16px 0 0}
+</style></head><body><form class="card" id="f">
 <img class="logo" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23c67139'/%3E%3Crect x='17' y='11' width='30' height='42' rx='7' fill='none' stroke='%23f5ead8' stroke-width='5'/%3E%3Cpath d='M32 40 24.5 32.5A5.3 5.3 0 0 1 32 25a5.3 5.3 0 0 1 7.5 7.5z' fill='%23f5ead8'/%3E%3C/svg%3E">
-<h1>Gift Frame</h1><p>Enter the access code to open this frame.</p>
-<input id="t" placeholder="access code" autocomplete="off" autocapitalize="off" autofocus>
-<button>Open</button>
-</form></body></html>"""
+__BODY__
+<p class="err" id="err"></p>
+</form><script>
+const BASE = "__BASE__";
+__SCRIPT__
+</script></body></html>"""
 
 
-def check(token):
-    if token != TOKEN:
-        raise HTTPException(401, "bad token")
+_POST_JS = """
+async function post(path, body) {
+  const r = await fetch(BASE + path, { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.ok) { location.href = BASE + '/'; return; }
+  let m = 'Something went wrong';
+  try { m = (await r.json()).detail || m; } catch (e) {}
+  document.getElementById('err').textContent = m;
+}
+"""
+
+
+def card_page(body, script):
+    return (CARD_PAGE.replace("__BODY__", body).replace("__BASE__", BASE)
+            .replace("__SCRIPT__", _POST_JS + script))
+
+
+def login_page():
+    if not auth.has_owner():
+        return card_page(
+            "<h1>Gift Frame</h1><p>This frame has no owner yet. Hold a button on "
+            "the frame for two seconds and scan the code it shows.</p>", "")
+    return card_page(
+        '<h1>Gift Frame</h1><p>Enter the owner password.</p>'
+        '<input id="p" type="password" placeholder="password" '
+        'autocomplete="current-password" autofocus><button>Open</button>'
+        '<p class="small">Family member? Ask the owner for the invite link, '
+        'or scan the code on the frame (hold a button for two seconds).</p>',
+        "document.getElementById('f').onsubmit = (e) => { e.preventDefault();"
+        " post('/api/auth/login', { password: document.getElementById('p').value }); };")
+
+
+def setup_page(code):
+    if not auth.setup_valid(code):
+        return card_page(
+            "<h1>Link expired</h1><p>This link was already used or is older than "
+            "20 minutes. Hold the first button on the frame for eight seconds to "
+            "get a new one.</p>", "")
+    return card_page(
+        '<h1>Choose a password</h1><p>It opens this frame\'s settings. '
+        f'At least {auth.MIN_PASSWORD} characters.</p>'
+        '<input id="p" type="password" placeholder="new password" '
+        'autocomplete="new-password" autofocus>'
+        '<input id="q" type="password" placeholder="again" autocomplete="new-password">'
+        '<button>Save</button>',
+        "document.getElementById('f').onsubmit = (e) => { e.preventDefault();"
+        " const p = document.getElementById('p').value;"
+        " if (p !== document.getElementById('q').value) {"
+        " document.getElementById('err').textContent = 'The two passwords differ'; return; }"
+        " post('/api/auth/setup', { code: new URLSearchParams(location.search).get('code'),"
+        " password: p }); };")
+
+
+# ---------------- who may call what ----------------
+
+PUBLIC = {"/", "/login", "/setup", "/apple-touch-icon.png", "/spotify/callback",
+          "/api/auth/login", "/api/auth/setup", "/api/auth/logout"}
+DEVICE_PREFIXES = ("/api/frame/", "/api/wait/", "/api/version/", "/api/firmware")
+OWNER_PREFIXES = ("/api/auth/", "/api/calendar/", "/api/spotify/disconnect",
+                  "/spotify/login")
+
+
+def allowed_roles(method, path):
+    """Roles that may call this route; None means anyone."""
+    if path in PUBLIC or path.startswith("/join/"):
+        return None
+    if path.startswith(DEVICE_PREFIXES):
+        return {"device"}
+    if path.startswith("/api/v1/"):
+        return {"api", "owner"}
+    if path.startswith(OWNER_PREFIXES):
+        return {"owner"}
+    if path == "/api/settings" and method != "GET":
+        return {"owner"}
+    if path.startswith("/api/photos/") and method == "DELETE":
+        return {"owner"}
+    return {"owner", "guest"}
+
+
+def caller_role(request):
+    if auth.is_device(request.headers.get("x-token", "")):
+        return "device"
+    bearer = request.headers.get("authorization", "")
+    if bearer.lower().startswith("bearer ") and auth.key_ok(bearer[7:].strip()):
+        return "api"
+    return auth.read_session(request.cookies.get(auth.COOKIE))
+
+
+@app.middleware("http")
+async def gate(request: Request, call_next):
+    role = caller_role(request)
+    request.state.role = role
+    path = request.url.path
+    if BASE and path.startswith(BASE):     # proxy or mount that keeps the prefix
+        path = path[len(BASE):] or "/"
+    need = allowed_roles(request.method, path)
+    if need is not None and role not in need:
+        if request.method == "GET" and not path.startswith("/api/"):
+            return RedirectResponse(BASE + "/", status_code=303)
+        return JSONResponse({"detail": "not allowed" if role else "log in first"},
+                            status_code=403 if role else 401)
+    # cookie-authenticated writes must come from our own pages
+    if role in ("owner", "guest") and request.method not in ("GET", "HEAD"):
+        origin = request.headers.get("origin")
+        if origin and origin.split("://", 1)[-1] != request.headers.get("host", ""):
+            return JSONResponse({"detail": "cross-site request refused"}, status_code=403)
+    return await call_next(request)
+
+
+def check(*_):
+    """Kept so older route bodies read the same; the gate above decides."""
+
+
+def start_session(response, role):
+    response.set_cookie(auth.COOKIE, auth.make_session(role),
+                        max_age=auth.SESSION_DAYS * 86400, httponly=True,
+                        secure=config.SECURE_COOKIES, samesite="lax",
+                        path=BASE or "/")
+    return response
 
 
 @app.get("/", response_class=HTMLResponse)
-def index(token: str = Query("")):
-    if token != TOKEN:
-        return LOGIN_PAGE
+def index(request: Request):
+    role = request.state.role
+    if role not in ("owner", "guest"):
+        return HTMLResponse(login_page(), headers={"Cache-Control": "no-store"})
     with open(os.path.join(STATIC_DIR, "index.html"), encoding="utf-8") as f:
-        return f.read()
+        html = f.read()
+    html = html.replace("__GF_BASE__", BASE).replace("__GF_ROLE__", role)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/setup", response_class=HTMLResponse)
+def setup(code: str = Query("")):
+    return HTMLResponse(setup_page(code), headers={"Cache-Control": "no-store",
+                                                   "Referrer-Policy": "no-referrer"})
+
+
+@app.get("/join/{code}")
+def join(code: str, request: Request):
+    """Family invite link: signs this browser in as a guest."""
+    resp = RedirectResponse(BASE + "/", status_code=303)
+    if request.state.role == "owner":
+        return resp                      # the owner testing their own link
+    if not auth.guest_ok(code):
+        return HTMLResponse(card_page(
+            "<h1>Link no longer valid</h1><p>The owner made a new invite link. "
+            "Ask them for it, or scan the code on the frame.</p>", ""), status_code=404)
+    return start_session(resp, "guest")
+
+
+@app.post("/api/auth/login")
+async def auth_login(request: Request):
+    wait = auth.login_wait()
+    if wait:
+        raise HTTPException(429, f"Too many tries. Wait {wait} s.")
+    body = await request.json()
+    ok = auth.check_password(str(body.get("password") or ""))
+    auth.note_login(ok)
+    if not ok:
+        raise HTTPException(401, "Wrong password")
+    return start_session(JSONResponse({"ok": True}), "owner")
+
+
+@app.post("/api/auth/setup")
+async def auth_setup(request: Request):
+    body = await request.json()
+    if not auth.setup_valid(str(body.get("code") or "")):
+        raise HTTPException(400, "This link has expired. Get a new one from the frame.")
+    try:
+        auth.set_password(str(body.get("password") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return start_session(JSONResponse({"ok": True}), "owner")
+
+
+@app.post("/api/auth/logout")
+def auth_logout():
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(auth.COOKIE, path=BASE or "/")
+    return resp
+
+
+@app.get("/api/auth/info")
+def auth_info():
+    return {"invite_url": f"{config.PUBLIC_BASE_URL}/join/{auth.guest_code()}",
+            "keys": auth.list_keys(),
+            "api_url": f"{config.PUBLIC_BASE_URL}/api/v1/photo"}
+
+
+@app.post("/api/auth/password")
+async def auth_password(request: Request):
+    body = await request.json()
+    wait = auth.login_wait()
+    if wait:
+        raise HTTPException(429, f"Too many tries. Wait {wait} s.")
+    ok = auth.check_password(str(body.get("current") or ""))
+    auth.note_login(ok)
+    if not ok:
+        raise HTTPException(403, "The current password is wrong")
+    try:
+        auth.set_password(str(body.get("new") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    # every other owner session ended with the change; keep this one
+    return start_session(JSONResponse({"ok": True}), "owner")
+
+
+@app.post("/api/auth/invite/renew")
+def auth_invite_renew():
+    return {"invite_url": f"{config.PUBLIC_BASE_URL}/join/{auth.renew_guest()}"}
+
+
+@app.post("/api/auth/keys")
+async def auth_key_create(request: Request):
+    body = await request.json()
+    try:
+        key_id, key = auth.create_key(str(body.get("name") or ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"id": key_id, "key": key}      # shown once, only its hash is kept
+
+
+@app.delete("/api/auth/keys/{key_id}")
+def auth_key_delete(key_id: str):
+    auth.delete_key(key_id)
+    return {"ok": True}
 
 
 @app.get("/apple-touch-icon.png")
@@ -105,12 +329,31 @@ def build_mode(mode):
 
 # ---------------- device API ----------------
 
+def link_page(mode):
+    """QR page for the frame: invite for family, or a one-time link to choose
+    the owner password (first setup, or 'reset' = 8 s hold on the OK button)."""
+    if mode == "reset" or not auth.has_owner():
+        first = not auth.has_owner()
+        url = f"{config.PUBLIC_BASE_URL}/setup?code={auth.mint_setup()}"
+        return modes.access_frame(
+            url, "Set up this frame" if first else "New password",
+            "scan to choose the owner password", "valid for 20 minutes, one use")
+    return modes.access_frame(
+        f"{config.PUBLIC_BASE_URL}/join/{auth.guest_code()}", "Send to this frame",
+        "drawings and photos, from your phone", "scan to open")
+
 @app.get("/api/frame/{mode}")
 def frame(mode: str, request: Request,
           nav: str = Query(None),
           x_token: str = Header(""),
           x_device: str = Header("")):
-    check(x_token or request.query_params.get("token", ""))
+    if mode in ("access", "reset"):
+        # long press on the frame. Never cached: a setup code is single-use.
+        modes.set_state(last_seen=datetime.datetime.now().isoformat(timespec="seconds"))
+        data = render.pack_quantized(render.dither(link_page(mode)))
+        return Response(content=data, media_type="application/octet-stream",
+                        headers={"ETag": render.frame_etag(data), "X-Active-Mode": mode,
+                                 "X-Frame-Size": str(len(data))})
     if mode not in modes.BUILDERS:
         raise HTTPException(404, f"unknown mode {mode}")
     if mode == "birthday" and not x_device:
@@ -154,7 +397,7 @@ def preview(mode: str, token: str = Query("")):
     check(token)
     # birthday is deliberately absent: the card must never appear on the
     # website, only on the glass — and only on the day
-    if mode not in modes.BUILDERS or mode == "birthday":
+    if mode not in modes.BUILDERS or mode in ("birthday", "access"):
         raise HTTPException(404)
     return Response(content=build_mode(mode)["png"], media_type="image/jpeg")
 
@@ -279,6 +522,56 @@ def remove_photo(name: str, token: str = Query("")):
     return {"ok": True}
 
 
+# ---------------- script API (API key or owner) ----------------
+
+@app.post("/api/v1/photo")
+async def v1_photo(request: Request, show: int = Query(1), name: str = Query("")):
+    """Add a picture. Body: the image bytes, or a multipart form with a 'file'
+    field. show=1 (default) also puts it on the frame now."""
+    ctype = request.headers.get("content-type", "")
+    if ctype.startswith("multipart/form-data"):
+        form = await request.form()
+        up = form.get("file")
+        if up is None or not hasattr(up, "read"):
+            raise HTTPException(400, "send the image in a form field called 'file'")
+        blob, fname = await up.read(), (up.filename or "photo.jpg")
+    else:
+        blob, fname = await request.body(), (name or "photo.jpg")
+    if not blob:
+        raise HTTPException(400, "empty body")
+    if len(blob) > 25 * 1024 * 1024:
+        raise HTTPException(413, "file too large")
+    try:
+        saved = modes.add_photo(fname, blob)
+    except Exception:
+        raise HTTPException(400, "not a valid image")
+    if show:
+        modes.set_state(photo_index=modes.list_photos().index(saved),
+                        pending_override="photo")
+    bump()
+    return {"ok": True, "name": saved, "shown": bool(show)}
+
+
+@app.post("/api/v1/message")
+async def v1_message(request: Request):
+    """Show a text message on the frame. JSON body: {"text": "..."}."""
+    body = await request.json()
+    text = str(body.get("text") or "").strip()
+    if not text:
+        raise HTTPException(400, "empty message")
+    modes.set_message(text[:500], None, None)
+    modes.set_state(pending_override="message")
+    bump()
+    return {"ok": True}
+
+
+@app.get("/api/v1/status")
+def v1_status():
+    st = modes.get_state()
+    return {"last_seen": st.get("last_seen"), "mode": st.get("mode"),
+            "fw_version": st.get("fw_version"), "photos": len(modes.list_photos())}
+
+
 # generation counter: bumped whenever content changes server-side, so pending
 # long-polls can recheck immediately instead of waiting for their 5 s tick
 _gen = 0
@@ -350,8 +643,10 @@ async def set_mode(request: Request, token: str = Query("")):
     check(token)
     body = await request.json()
     mode = body.get("mode")
-    if mode not in modes.BUILDERS or mode == "birthday":
+    if mode not in modes.BUILDERS or mode in ("birthday", "access"):
         raise HTTPException(400, f"unknown mode {mode}")
+    if request.state.role == "guest" and mode not in ("message", "photo"):
+        raise HTTPException(403, "Only the owner can switch to that")
     modes.set_state(pending_override=mode)
     bump()
     return {"ok": True, "mode": mode}
@@ -360,14 +655,18 @@ async def set_mode(request: Request, token: str = Query("")):
 # ---------------- settings ----------------
 
 @app.get("/api/settings")
-def get_settings(token: str = Query("")):
-    check(token)
+def get_settings(request: Request, token: str = Query("")):
     # birthday_today is computed, never stored — the POST whitelist below
     # can't accidentally persist it
     accents = [{"key": k, "name": v[0], "accent": v[1], "accent2": v[2]}
                for k, v in modes.ACCENTS.items()]
-    return {**modes.get_settings(), "birthday_today": modes.birthday_today(),
+    full = {**modes.get_settings(), "birthday_today": modes.birthday_today(),
             "accents": accents}
+    if request.state.role == "guest":     # no calendar link, town or birthday
+        keep = ("owner", "tagline", "accent", "accents", "photo_rotate",
+                "photo_interval_min", "art_mode")
+        return {k: full[k] for k in keep if k in full}
+    return full
 
 
 @app.post("/api/settings")
@@ -576,7 +875,7 @@ def spotify_info(token: str = Query("")):
     check(token)
     import spotify as sp
     out = {"configured": sp.configured(), "connected": sp.connected(),
-           "account": None, "login_url": "/spotify/login?token=" + TOKEN}
+           "account": None, "login_url": BASE + "/spotify/login"}
     if sp.connected():
         try:
             out["account"] = sp.profile()["name"]
@@ -598,20 +897,30 @@ def spotify_disconnect(token: str = Query("")):
 
 # ---------------- spotify oauth ----------------
 
+_sp_states = {}     # OAuth state -> expiry; issued to a logged-in owner
+
 @app.get("/spotify/login")
 def spotify_login(token: str = Query("")):
     check(token)
     import spotify as sp
     if not sp.configured():
         raise HTTPException(500, "Set SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET first")
-    from fastapi.responses import RedirectResponse
-    return RedirectResponse(sp.login_url(state=TOKEN))
+    import secrets
+    import time
+    now = time.time()
+    for k in [k for k, t in _sp_states.items() if t < now]:
+        del _sp_states[k]
+    state = secrets.token_urlsafe(16)
+    _sp_states[state] = now + 600
+    return RedirectResponse(sp.login_url(state=state))
 
 
 @app.get("/spotify/callback")
 def spotify_callback(code: str = Query(None), state: str = Query(""),
                      error: str = Query(None)):
-    check(state)  # OAuth state doubles as our auth token
+    import time
+    if _sp_states.pop(state, 0) < time.time():   # must come from our own login
+        raise HTTPException(400, "Spotify login expired, start it again from the app")
     if error or not code:
         return HTMLResponse(f"<h2>Spotify login failed: {error}</h2>")
     import spotify as sp

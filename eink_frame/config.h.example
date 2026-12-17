@@ -10,7 +10,7 @@
 
 // the gift-frame server (behind HTTPS) and its GIFT_TOKEN
 #define SERVER_URL  "https://frame.example.com"
-#define AUTH_TOKEN  "long-random-token"
+#define AUTH_TOKEN  "long-random-token"   // the device code: same value as GIFT_TOKEN on the server
 
 // optional: setup-hotspot name and password (8+ characters), shown on the
 // panel as a QR code when the frame cannot reach its Wi-Fi

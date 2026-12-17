@@ -507,7 +507,7 @@ def spotify_frame():
     if not sp.configured() or not sp.connected():
         if sp.configured():
             import qrcode
-            login = f"{sp.BASE_URL}/spotify/login?token={config.TOKEN}"
+            login = f"{sp.BASE_URL}/spotify/login"   # asks for the owner login
             qr = qrcode.make(login, box_size=16, border=2).convert("RGB")
             img.paste(qr, ((PANEL_W - qr.width) // 2, 350))
             d.text((PANEL_W // 2, 260), "One-time Spotify login needed",
@@ -721,23 +721,27 @@ def birthday_frame():
 
 # ---------------- access mode (long-press on any frame button) ----------
 
-def access_frame():
-    """QR page with the tokened web-app URL, for whoever is at the frame."""
-    url = f"{config.PUBLIC_BASE_URL}/?token={config.TOKEN}"
+def access_frame(url=None, title="Send to this frame",
+                 sub="drawings and photos, from your phone", action="scan to open"):
+    """Full-screen QR page for whoever is at the frame. By default the family
+    invite link; app.py also uses it for the one-time owner setup link."""
+    if url is None:
+        import auth
+        url = f"{config.PUBLIC_BASE_URL}/join/{auth.guest_code()}"
     try:
         import html_dash
-        return html_dash.render_access(url)
+        return html_dash.render_access(url, title, sub, action)
     except Exception:
         pass
     # PIL fallback
     import qrcode
     img, d = new_canvas()
     d.rectangle([0, 0, PANEL_W, 220], fill=RED)
-    d.text((60, 60), "Control this frame", font=font(72, bold=True), fill=WHITE)
-    d.text((60, 155), "send messages, photos & more", font=font(36), fill=WHITE)
+    d.text((60, 60), title, font=font(72, bold=True), fill=WHITE)
+    d.text((60, 155), sub, font=font(36), fill=WHITE)
     qr = qrcode.make(url, box_size=18, border=2).convert("RGB")
     img.paste(qr, ((PANEL_W - qr.width) // 2, 330))
-    d.text((PANEL_W // 2, 400 + qr.height), "scan to open",
+    d.text((PANEL_W // 2, 400 + qr.height), action,
            font=font(48, bold=True), fill=BLACK, anchor="mm")
     return img
 
