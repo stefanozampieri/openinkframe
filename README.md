@@ -197,14 +197,20 @@ How it behaves:
   The invite link and the one-time setup link are secrets while valid.
 - Physical access to the frame gives ownership (eight-second hold, see
   above).
-- The firmware does not verify the server's TLS certificate
-  (`setInsecure()`). A network attacker between frame and server could read
-  the device code, and with it request a password-reset code. Use a network
-  you trust until certificate checking is added.
+- The frame checks the server's HTTPS certificate against the public
+  certificate authorities built into the ESP32 core (Mozilla's list), and
+  gets the date from internet time servers to do so. `#define TLS_INSECURE`
+  in `config.h` turns the check off for a private certificate; then anyone
+  on the network path could read the device code and request a
+  password-reset code. A plain `http://` server address has the same
+  weakness.
+- If the frame cannot reach its server, its setup page shows the last
+  reason (no answer, certificate check failed, device code refused).
 - Wrong passwords are slowed down after five tries. There is one owner
   account per frame and no per-person accounts.
 - Over-the-air firmware is accepted only if it is signed with your key
-  (see below), so this weakness does not let anyone replace the firmware.
+  (see below), so neither a leaked login nor a leaked device code lets anyone replace
+  the firmware.
 
 ## Licence
 

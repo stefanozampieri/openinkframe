@@ -10,6 +10,10 @@
 
 // the gift-frame server (behind HTTPS) and its GIFT_TOKEN
 #define SERVER_URL  "https://frame.example.com"
+// The frame checks the server's HTTPS certificate against the public
+// certificate authorities. Only for a private or self-signed certificate:
+// #define TLS_INSECURE
+
 #define AUTH_TOKEN  "long-random-token"   // the device code: same value as GIFT_TOKEN on the server
 
 // optional: setup-hotspot name and password (8+ characters), shown on the

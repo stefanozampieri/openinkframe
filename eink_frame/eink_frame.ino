@@ -151,12 +151,59 @@ void saveCacheToFlash(int m) {
 
 // ---------- server helpers ----------
 
+// Mozilla's list of certificate authorities, already linked into the ESP32
+// core. HTTPS servers are checked against it unless TLS_INSECURE is defined
+// in config.h (for a private or self-signed certificate).
+extern const uint8_t caBundleStart[] asm("_binary_x509_crt_bundle_start");
+extern const uint8_t caBundleEnd[]   asm("_binary_x509_crt_bundle_end");
+
+// A certificate is only valid between two dates, so the frame needs the
+// date. Asks internet time servers; keeps syncing in the background if the
+// first answer is slow.
+void syncClock() {
+  configTime(0, 0, "pool.ntp.org", "time.cloudflare.com", "time.google.com");
+  uint32_t t0 = millis();
+  while (time(nullptr) < 1700000000 && millis() - t0 < 10000) delay(200);
+  Serial.printf("clock %s\n", time(nullptr) < 1700000000 ? "not set yet" : "set");
+}
+
+// last problem reaching the server, kept across restarts and shown on the
+// setup page so a failed certificate check does not look like a dead frame
+String gNetErr;
+
+void noteNetResult(int code, WiFiClientSecure &sec) {
+  String err;
+  if (code < 0) {
+    char buf[96] = "";
+    if (gServer.startsWith("https")) sec.lastError(buf, sizeof(buf));
+    if (time(nullptr) < 1700000000 && gServer.startsWith("https"))
+      err = "the frame could not get the date from the internet";
+    else if (strlen(buf)) err = String("secure connection failed: ") + buf;
+    else err = "no answer from the server";
+  } else if (code == 401) {
+    err = "the server refused the device code";
+  } else if (code != 200 && code != 304) {
+    err = "the server answered with error " + String(code);
+  }
+  if (err == gNetErr) return;
+  gNetErr = err;
+  Serial.printf("server link: %s\n", err.length() ? err.c_str() : "ok");
+  Preferences pr;
+  pr.begin("srv", false);
+  pr.putString("err", err);
+  pr.end();
+}
+
 bool httpBegin(HTTPClient &http, WiFiClientSecure &sec, WiFiClient &plain,
                const String &url) {
   http.setTimeout(30000);
   bool ok;
   if (url.startsWith("https")) {
-    sec.setInsecure();  // frames aren't secrets; skip cert validation
+#ifdef TLS_INSECURE
+    sec.setInsecure();
+#else
+    sec.setCACertBundle(caBundleStart, caBundleEnd - caBundleStart);
+#endif
     ok = http.begin(sec, url);
   } else {
     ok = http.begin(plain, url);
@@ -279,6 +326,7 @@ void pollTask(void *) {
     if (!httpBegin(http, sec, plain, url)) { vTaskDelay(pdMS_TO_TICKS(3000)); continue; }
     http.setTimeout(40000);  // server holds up to ~25 s
     int code = http.GET();
+    noteNetResult(code, sec);
     if (code == 200) {
       String body = http.getString();
       http.end();
@@ -377,6 +425,9 @@ String provisionForm(const String &options, const String &curSsid) {
          "placeholder='" + String(gToken.length() ? "(leave empty to keep the current one)"
                                                   : "the server's GIFT_TOKEN") + "'>"
          "<button>Save & restart</button></form>"
+         + (gNetErr.length() ? "<p style='color:#a00'>Last problem reaching the server: "
+                               + htmlEsc(gNetErr) + ".</p>" : String(""))
+         +
          "<a class=rescan href='/rescan'>&#8635; rescan networks</a>"
          "<p style='color:#666;font-size:13px'>Note: the frame only sees 2.4 GHz networks. "
          "If the setup screen comes back a minute after saving, the password was wrong "
@@ -424,6 +475,7 @@ void loadSettings(String &ssid, String &pass) {
   if (!pr.isKey("token") && strlen(AUTH_TOKEN)) pr.putString("token", AUTH_TOKEN);
   gServer = pr.getString("url", "");
   gToken = pr.getString("token", "");
+  gNetErr = pr.getString("err", "");
   pr.end();
 }
 
@@ -635,6 +687,7 @@ void setup() {
   if (WiFi.status() != WL_CONNECTED)
     provisioningMode(ssid, pass, false);   // never returns (restarts when fixed)
 
+  if (gServer.startsWith("https")) syncClock();
   xTaskCreatePinnedToCore(pollTask, "poll", 16384, nullptr, 1, nullptr, 0);
 }
 
