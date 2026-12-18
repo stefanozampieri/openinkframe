@@ -475,6 +475,18 @@ async def post_message(request: Request, token: str = Query("")):
     return {"ok": True}
 
 
+def show_photo(name, **extra):
+    """Put this photo on the frame now: make it the current one, switch the
+    frame to its photo screen, and turn museum art off, which would
+    otherwise be shown in place of the photos."""
+    st = modes.get_settings()
+    if st.get("art_mode"):
+        st["art_mode"] = False
+        modes.save_settings(st)
+    modes.set_state(photo_index=modes.list_photos().index(name),
+                    pending_override="photo", **extra)
+
+
 @app.post("/api/photos")
 async def upload_photo(file: UploadFile = File(...), token: str = Query("")):
     check(token)
@@ -485,9 +497,7 @@ async def upload_photo(file: UploadFile = File(...), token: str = Query("")):
         name = modes.add_photo(file.filename or "photo.jpg", blob)
     except Exception:
         raise HTTPException(400, "not a valid image")
-    photos = modes.list_photos()
-    # like a message: the frame switches to the photo, whatever it was showing
-    modes.set_state(photo_index=photos.index(name), pending_override="photo")
+    show_photo(name)
     bump()
     return {"ok": True, "name": name}
 
@@ -501,8 +511,7 @@ async def select_photo(request: Request, token: str = Query("")):
     name = body.get("name")
     if name not in photos:
         raise HTTPException(404, "photo not found")
-    modes.set_state(photo_index=photos.index(name), last_rotate=_t.time(),
-                    pending_override="photo")
+    show_photo(name, last_rotate=_t.time())
     bump()
     return {"ok": True}
 
@@ -548,8 +557,7 @@ async def v1_photo(request: Request, show: int = Query(1), name: str = Query("")
     except Exception:
         raise HTTPException(400, "not a valid image")
     if show:
-        modes.set_state(photo_index=modes.list_photos().index(saved),
-                        pending_override="photo")
+        show_photo(saved)
     bump()
     return {"ok": True, "name": saved, "shown": bool(show)}
 
