@@ -486,7 +486,8 @@ async def upload_photo(file: UploadFile = File(...), token: str = Query("")):
     except Exception:
         raise HTTPException(400, "not a valid image")
     photos = modes.list_photos()
-    modes.set_state(photo_index=photos.index(name))
+    # like a message: the frame switches to the photo, whatever it was showing
+    modes.set_state(photo_index=photos.index(name), pending_override="photo")
     bump()
     return {"ok": True, "name": name}
 
@@ -500,7 +501,8 @@ async def select_photo(request: Request, token: str = Query("")):
     name = body.get("name")
     if name not in photos:
         raise HTTPException(404, "photo not found")
-    modes.set_state(photo_index=photos.index(name), last_rotate=_t.time())
+    modes.set_state(photo_index=photos.index(name), last_rotate=_t.time(),
+                    pending_override="photo")
     bump()
     return {"ok": True}
 
