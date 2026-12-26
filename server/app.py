@@ -319,7 +319,7 @@ def build_mode(mode):
     c = _frame_cache.get(mode)
     if c and c["v"] == v:
         return c
-    q = render.dither(modes.BUILDERS[mode]())
+    q = render.dither_for(modes.BUILDERS[mode]())
     data = render.pack_quantized(q)
     c = {"v": v, "data": data, "etag": render.frame_etag(data),
          "png": render.preview_jpeg(q)}

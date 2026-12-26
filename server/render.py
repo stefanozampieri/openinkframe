@@ -86,6 +86,92 @@ def dither(img):
     return img.convert("RGB").quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG)
 
 
+# ---- photographs: dither against what the inks really look like ----
+#
+# The pure colours above are right for text and flat graphics, which must stay
+# solid. For a photograph they are wrong: the real red, green and blue inks are
+# dark and dull while yellow is strong, so mixes chosen for pure colours come
+# out yellow-brown and dim on the panel.
+#
+# Published sRGB values for Spectra 6 inks, in PALETTE order. They were not
+# measured on this panel; replace them when a calibration photo exists.
+INKS = [
+    (0x1F, 0x22, 0x26),  # black
+    (0xB9, 0xC7, 0xC9),  # white (a light grey: the paper)
+    (0x62, 0x20, 0x1E),  # red
+    (0x35, 0x56, 0x3A),  # green
+    (0x23, 0x3F, 0x8E),  # blue
+    (0xC1, 0xBB, 0x1E),  # yellow
+]
+# How neighbouring dots blend, as an exponent: 1 = by light, 2 = with dot gain.
+INK_MIX = 2.0
+# Bump when the photo conversion changes, so frames redraw what they show.
+PHOTO_PIPELINE = 2
+
+
+def _lin(v):
+    v /= 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def _ink_space():
+    """(source LUT, palette) in the space the photo ditherer works in:
+    light relative to the paper white, encoded with INK_MIX."""
+    lin = [[_lin(c) for c in ink] for ink in INKS]
+    rel = [[c / w for c, w in zip(ink, lin[1])] for ink in lin]
+    k = 0.2126 * rel[0][0] + 0.7152 * rel[0][1] + 0.0722 * rel[0][2]  # black ink
+    enc = lambda x: round(min(max(x, 0.0), 1.0) ** (1 / INK_MIX) * 255)
+    lut = [enc(k + (1 - k) * _lin(v)) for v in range(256)]
+    flat = [enc(c) for ink in rel for c in ink]
+    return lut, flat
+
+
+def lift_photo(img, target=0.45, floor=0.8, colour=1.15):
+    """Open up a dim photo and give back a little colour before dithering.
+
+    One curve for all three channels, so hues stay put. It only ever
+    brightens, and no further than `floor` as a gamma."""
+    import math
+    from PIL import ImageEnhance, ImageOps
+    img = ImageOps.autocontrast(img.convert("RGB"), cutoff=0.5, preserve_tone=True)
+    hist = img.convert("L").histogram()
+    half, run, median = sum(hist) / 2, 0, 128
+    for v, n in enumerate(hist):
+        run += n
+        if run >= half:
+            median = v
+            break
+    m = min(max(median / 255, 0.02), 0.98)
+    gamma = min(1.0, max(floor, math.log(target) / math.log(m)))
+    if gamma < 1.0:
+        img = img.point([round((v / 255) ** gamma * 255) for v in range(256)] * 3)
+    return ImageEnhance.Color(img).enhance(colour)
+
+
+def dither_photo(img):
+    """Dither a photograph against the measured ink colours."""
+    lut, flat = _ink_space()
+    pal = Image.new("P", (1, 1))
+    pal.putpalette(flat + flat[:3] * (256 - len(INKS)))
+    return img.convert("RGB").point(lut * 3).quantize(
+        palette=pal, dither=Image.Dither.FLOYDSTEINBERG)
+
+
+def dither_for(img):
+    """Pick the ditherer a frame asks for.
+
+    A builder marks a photograph with img.info["inks"] = "measured". It may
+    add img.info["overlay"] = (image, (x, y)): flat graphics such as a caption,
+    which keep the pure palette so they stay solid."""
+    if img.info.get("inks") != "measured":
+        return dither(img)
+    q = dither_photo(img)
+    overlay = img.info.get("overlay")
+    if overlay:
+        q.paste(dither(overlay[0]), overlay[1])
+    return q
+
+
 # palette index -> panel nibble code, as a 256-byte translate table (C speed)
 _INK_TABLE = bytes([c for _, c in PALETTE] + [0x0] * 250)
 
@@ -119,6 +205,10 @@ def preview_jpeg(q, size=(720, 960), quality=88):
     Serving the raw 1200x1600 dither would alias into chunky noise when the
     browser squeezes it into a ~350px bezel."""
     import io
+    # drawn with the real ink colours, paper grey included: the pure palette
+    # would promise a brighter, cleaner picture than the panel can show
+    q = q.copy()
+    q.putpalette([c for ink in INKS for c in ink] + list(INKS[0]) * (256 - len(INKS)))
     img = q.convert("RGB").resize(size, Image.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=quality)

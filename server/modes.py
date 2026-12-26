@@ -190,8 +190,10 @@ def photo_frame():
                font=font(60, bold=True), fill=BLACK)
         return img
     idx = get_state().get("photo_index", 0) % len(photos)
-    return fit_panel(Image.open(os.path.join(PHOTOS_DIR, photos[idx])),
-                     turns=_load_json(TURNS_FILE, {}).get(photos[idx]))
+    img = render.lift_photo(fit_panel(Image.open(os.path.join(PHOTOS_DIR, photos[idx])),
+                                      turns=_load_json(TURNS_FILE, {}).get(photos[idx])))
+    img.info["inks"] = "measured"
+    return img
 
 
 # ---------------- art mode (museum piece instead of the photos) ----------
@@ -259,7 +261,8 @@ def _prep_art(img):
     so the colour comes back up a touch too.
     """
     from PIL import ImageEnhance, ImageOps
-    img = ImageOps.autocontrast(img.convert("RGB"), cutoff=1)
+    # one curve for all channels: stretching each on its own shifts the hues
+    img = ImageOps.autocontrast(img.convert("RGB"), cutoff=1, preserve_tone=True)
     img = ImageEnhance.Brightness(img).enhance(1.15)
     img = ImageEnhance.Contrast(img).enhance(1.10)
     return ImageEnhance.Color(img).enhance(1.30)
@@ -283,8 +286,9 @@ def art_frame():
     try:
         import html_dash
         page, box = html_dash.render_art_label({"settings": get_settings()}, meta)
+        art.info["inks"] = "measured"
         if box:
-            art.paste(page.crop(box), (box[0], box[1]))
+            art.info["overlay"] = (page.crop(box), (box[0], box[1]))
         return art
     except Exception:
         pass
@@ -823,7 +827,7 @@ def content_version(mode):
         if st.get("art_mode"):
             # the hourly swap happens here: this is what the device polls
             meta, err = current_art(rotate=True)
-            return h(f"art:{(meta or {}).get('id')}:"
+            return h(f"art{render.PHOTO_PIPELINE}:{(meta or {}).get('id')}:"
                      f"{art_state().get('picked_at')}:{err or ''}")
         photos = list_photos()
         # slideshow: advance while the frame is actually in photo mode
@@ -838,7 +842,7 @@ def content_version(mode):
                           last_rotate=_t.time())
         idx = get_state().get("photo_index", 0)
         turn = _load_json(TURNS_FILE, {}).get(photos[idx % len(photos)]) if photos else None
-        return h(f"{idx}:{','.join(photos)}" + (f":t{turn}" if turn is not None else ""))
+        return h(f"p{render.PHOTO_PIPELINE}:{idx}:{','.join(photos)}" + (f":t{turn}" if turn is not None else ""))
 
     if mode == "dashboard":
         import json as _json
