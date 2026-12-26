@@ -129,6 +129,43 @@ def delete_photo(name):
     path = os.path.join(PHOTOS_DIR, os.path.basename(name))
     if os.path.exists(path):
         os.remove(path)
+    turns = _load_json(TURNS_FILE, {})
+    if turns.pop(os.path.basename(name), None) is not None:
+        _save_json(TURNS_FILE, turns)
+
+
+# Rotation chosen per photo, as clockwise quarter-turns. A photo with no
+# entry gets the automatic choice: landscape is turned to fill the panel.
+TURNS_FILE = os.path.join(DATA_DIR, "photo_turns.json")
+_landscape = {}
+
+
+def _auto_turns(name):
+    if name not in _landscape:
+        try:
+            with Image.open(os.path.join(PHOTOS_DIR, name)) as im:
+                w, h = im.size
+                if im.getexif().get(0x0112) in (5, 6, 7, 8):
+                    w, h = h, w
+            _landscape[name] = w > h
+        except Exception:
+            return 0
+    return 3 if _landscape[name] else 0
+
+
+def photo_turns():
+    """Clockwise quarter-turns each photo is shown with."""
+    saved = _load_json(TURNS_FILE, {})
+    return {n: saved[n] % 4 if n in saved else _auto_turns(n) for n in list_photos()}
+
+
+def rotate_photo(name):
+    """Turn one photo a quarter clockwise; returns its new turns."""
+    saved = _load_json(TURNS_FILE, {})
+    cur = saved[name] if name in saved else _auto_turns(name)
+    saved[name] = (cur + 1) % 4
+    _save_json(TURNS_FILE, saved)
+    return saved[name]
 
 
 def advance_photo(step):
@@ -153,7 +190,8 @@ def photo_frame():
                font=font(60, bold=True), fill=BLACK)
         return img
     idx = get_state().get("photo_index", 0) % len(photos)
-    return fit_panel(Image.open(os.path.join(PHOTOS_DIR, photos[idx])))
+    return fit_panel(Image.open(os.path.join(PHOTOS_DIR, photos[idx])),
+                     turns=_load_json(TURNS_FILE, {}).get(photos[idx]))
 
 
 # ---------------- art mode (museum piece instead of the photos) ----------
@@ -799,7 +837,8 @@ def content_version(mode):
                 set_state(photo_index=(state.get("photo_index", 0) + 1) % len(photos),
                           last_rotate=_t.time())
         idx = get_state().get("photo_index", 0)
-        return h(f"{idx}:{','.join(photos)}")
+        turn = _load_json(TURNS_FILE, {}).get(photos[idx % len(photos)]) if photos else None
+        return h(f"{idx}:{','.join(photos)}" + (f":t{turn}" if turn is not None else ""))
 
     if mode == "dashboard":
         import json as _json

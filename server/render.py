@@ -56,10 +56,15 @@ def new_canvas(color=WHITE):
     return img, ImageDraw.Draw(img)
 
 
-def fit_panel(img, rotate_landscape=True):
-    """EXIF-rotate, center-crop and resize a photo to fill the panel."""
+def fit_panel(img, rotate_landscape=True, turns=None):
+    """EXIF-rotate, center-crop and resize a photo to fill the panel.
+    turns: clockwise quarter-turns chosen by the user; None keeps the
+    automatic choice (a landscape photo is turned to fill the panel)."""
     img = ImageOps.exif_transpose(img).convert("RGB")
-    if rotate_landscape and img.width > img.height:
+    if turns is not None:
+        if turns % 4:
+            img = img.rotate(-90 * (turns % 4), expand=True)
+    elif rotate_landscape and img.width > img.height:
         img = img.rotate(90, expand=True)
     target = PANEL_W / PANEL_H
     if img.width / img.height > target:

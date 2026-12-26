@@ -462,6 +462,7 @@ def preview(mode: str, token: str = Query("")):
 def status(request: Request, token: str = Query("")):
     check(token)
     return {**modes.get_state(), "photos": modes.list_photos(),
+            "photo_turns": modes.photo_turns(),
             "frame": frame_status(request.state.role)}
 
 
@@ -571,6 +572,17 @@ async def select_photo(request: Request, token: str = Query("")):
     show_photo(name, last_rotate=_t.time())
     bump()
     return {"ok": True}
+
+
+@app.post("/api/photos/rotate")
+async def rotate_photo(request: Request, token: str = Query("")):
+    check(token)
+    name = (await request.json()).get("name")
+    if name not in modes.list_photos():
+        raise HTTPException(404, "photo not found")
+    turns = modes.rotate_photo(name)
+    bump()
+    return {"ok": True, "turns": turns}
 
 
 @app.get("/api/photos/{name}")

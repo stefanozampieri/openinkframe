@@ -187,6 +187,12 @@ section[hidden] { display: none; }
 .ph .dl { position: absolute; bottom: 6px; right: 6px; width: 25px; height: 25px; border-radius: 999px;
           border: 0; background: rgba(32,30,29,.6); color: #fff; display: grid;
           place-items: center; cursor: pointer; }
+.ph .rot { position: absolute; top: 6px; left: 6px; width: 25px; height: 25px; border-radius: 999px;
+           border: 0; background: rgba(32,30,29,.6); color: #fff; display: grid;
+           place-items: center; cursor: pointer; }
+.ph img.t1 { transform: rotate(90deg) scale(1.3334); }
+.ph img.t2 { transform: rotate(180deg); }
+.ph img.t3 { transform: rotate(270deg) scale(1.3334); }
 .addtile { aspect-ratio: 3/4; border-radius: 18px; border: 2px dashed var(--color-neutral-400);
            background: transparent; color: var(--color-neutral-700); display: flex;
            flex-direction: column; align-items: center; justify-content: center; gap: 5px;
@@ -867,7 +873,22 @@ async function loadPhotos() {
     d.className = 'ph' + (name === current ? ' cur' : '');
     const img = document.createElement('img');
     img.loading = 'lazy'; img.src = api('/api/photos/' + encodeURIComponent(name));
+    const t = (st.photo_turns || {})[name] || 0;
+    if (t) img.className = 't' + t;
     d.append(img);
+    const rot = document.createElement('button'); rot.className = 'rot';
+    rot.title = 'Turn a quarter'; rot.setAttribute('aria-label', 'Turn a quarter');
+    rot.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+    rot.onclick = async (e) => {
+      e.stopPropagation();
+      const r = await fetch(api('/api/photos/rotate'), { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      if (!r.ok) { toast('Couldn’t turn that one'); return; }
+      toast(name === current ? 'Turned. The frame redraws it.' : 'Turned');
+      loadPhotos(); refreshStage(600);
+      if (name === current) trackDelivery();
+    };
+    d.append(rot);
     if (name === current) {
       const b = document.createElement('span'); b.className = 'onframe';
       b.textContent = 'ON FRAME'; d.append(b);
