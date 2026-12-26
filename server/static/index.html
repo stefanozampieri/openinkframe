@@ -79,6 +79,11 @@ header { border-bottom: 1px solid var(--color-divider); position: sticky; top: 0
               color: var(--color-accent-2-800); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .statuspill i { width: 7px; height: 7px; border-radius: 999px; background: var(--color-accent-2-600);
                 display: block; font-style: normal; }
+.statuspill { cursor: pointer; }
+.statuspill.off i { background: #b3261e; }
+.statuspill.busy i { background: #d99a00; }
+.statuspill .bars { vertical-align: -1px; }
+@media (max-width: 560px) { .statuspill .opt { display: none; } }
 .gear { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--color-divider);
         background: var(--color-neutral-100); color: var(--color-text);
         display: grid; place-items: center; cursor: pointer; }
@@ -678,10 +683,10 @@ let mode = 'message', tool = 'pen', color = '#000000', size = 3, filled = false;
 let sticker = '❤️', widgets = [], photos = [], photoIndex = 0;
 let calInfo = {}, artOn = false;
 
-function toast(msg) {
+function toast(msg, ms) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800);
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2800);
 }
 function rgb(hex) { return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)]; }
 function nearestInk(hex) {
@@ -907,7 +912,7 @@ async function loadPhotos() {
     d.onclick = async () => {
       await fetch(api('/api/photos/select'), { method: 'POST',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
-      toast('That one goes on the frame'); loadPhotos(); refreshStage(800);
+      toast('That one goes on the frame'); loadPhotos(); refreshStage(800); trackDelivery();
     };
     g.append(d);
   });
@@ -926,7 +931,8 @@ document.getElementById('file').onchange = async (e) => {
   const fd = new FormData(); fd.append('file', small);
   toast('Uploading (' + Math.round(small.size / 1024) + ' KB)…');
   const r = await fetch(api('/api/photos'), { method: 'POST', body: fd });
-  toast(r.ok ? 'Uploaded — it goes live on the frame' : 'Error ' + r.status);
+  toast(r.ok ? 'Uploaded. Sending it to the frame…' : 'Error ' + r.status);
+  if (r.ok) trackDelivery();
   e.target.value = '';
   if (r.ok) { loadPhotos(); refreshStage(800); }
 };
@@ -1160,35 +1166,85 @@ document.getElementById('send').onclick = async () => {
       const r = await fetch(api('/api/message'), { method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ composed: pad.toDataURL('image/png') }) });
-      toast(r.ok ? 'Sent — inking onto the frame' : 'Error ' + r.status);
+      toast(r.ok ? 'Sent. Waiting for the frame…' : 'Error ' + r.status);
+      if (r.ok) trackDelivery();
     } else {
       const r = await fetch(api('/api/setmode'), { method: 'POST',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) });
-      toast(r.ok ? 'The frame is switching over, about 40 seconds' : 'Error ' + r.status);
-      setTimeout(loadStatus, 8000);
+      toast(r.ok ? 'Sent. Waiting for the frame…' : 'Error ' + r.status);
+      if (r.ok) trackDelivery();
     }
   } catch (e) { toast('Network error'); }
   btn.disabled = false;
 };
 
 /* ---------- status & settings ---------- */
-function ago(iso) {
-  if (!iso) return 'never seen';
-  const s = (Date.now() - new Date(iso + 'Z').getTime()) / 1000;
+function ago(s) {
+  if (s == null) return 'never seen';
   if (s < 90) return 'seen just now';
   if (s < 3600) return 'seen ' + Math.round(s / 60) + ' min ago';
   if (s < 86400) return 'seen ' + Math.round(s / 3600) + ' h ago';
   return 'seen ' + Math.round(s / 86400) + ' d ago';
 }
+const SIGNAL = [[-60, 4, 'strong'], [-70, 3, 'good'], [-80, 2, 'weak'], [-999, 1, 'very weak']];
+const DELIVERY = {
+  shown: 'On the frame', drawing: 'The frame has it and is drawing, about 40 seconds',
+  waiting: 'Waiting for the frame to pick it up',
+  offline: 'The frame is offline. It will show this when it is back',
+  stuck: 'The frame downloaded it, then went silent. Check its power and the screen cable' };
+let frameInfo = null;
+function bars(n) {
+  let h = '<svg class="bars" width="15" height="11" viewBox="0 0 15 11">';
+  for (let k = 0; k < 4; k++)
+    h += '<rect x="' + k * 4 + '" y="' + (8 - k * 2.6) + '" width="2.6" height="' + (3 + k * 2.6) +
+         '" rx="1" fill="currentColor" opacity="' + (k < n ? 1 : 0.22) + '"/>';
+  return h + '</svg>';
+}
 async function loadStatus() {
+  const pill = document.querySelector('.statuspill'), line = document.getElementById('statusline');
   try {
     const st = await (await fetch(api('/api/status'))).json();
-    document.getElementById('statusline').textContent =
-      ago(st.last_seen) + (st.mode ? ' · ' + st.mode : '');
-  } catch (e) { document.getElementById('statusline').textContent = 'offline?'; }
+    const f = frameInfo = st.frame || {};
+    let html = f.online ? 'Online' : 'Offline · ' + ago(f.age_s);
+    if (f.online && f.rssi != null) {
+      const sig = SIGNAL.find(x => f.rssi >= x[0]);
+      html += ' · ' + bars(sig[1]) + '<span class="opt"> Wi-Fi ' + sig[2] + '</span>';
+    }
+    if (f.online && f.delivery === 'shown' && f.mode) html += '<span class="opt"> · showing ' + f.mode + '</span>';
+    else if (f.online && f.delivery === 'drawing') html += ' · drawing…';
+    else if (f.online && f.delivery === 'waiting') html += ' · waiting…';
+    else if (f.delivery === 'stuck') html = 'Not answering · ' + ago(f.age_s);
+    line.innerHTML = html;
+    pill.classList.toggle('off', !f.online || f.delivery === 'stuck');
+    pill.classList.toggle('busy', !!f.online && (f.delivery === 'drawing' || f.delivery === 'waiting'));
+    return f;
+  } catch (e) { line.textContent = 'server not reachable'; pill.classList.add('off'); return null; }
+}
+document.querySelector('.statuspill').onclick = () => {
+  const f = frameInfo; if (!f) return;
+  let m = f.online ? 'The frame is connected' : 'The frame is not connected (' + ago(f.age_s) + ')';
+  if (f.online && f.rssi != null) m += ' · Wi-Fi ' + (f.ssid ? '"' + f.ssid + '" ' : '') + f.rssi + ' dBm';
+  else if (f.online) m += ' · signal shown after a firmware update';
+  toast(m, 5000);
+};
+/* after something is sent: follow it until the frame confirms it is on the glass */
+let trackRun = 0;
+async function trackDelivery() {
+  const run = ++trackRun, t0 = Date.now();
+  await new Promise(r => setTimeout(r, 1500));
+  while (run === trackRun && Date.now() - t0 < 300000) {
+    const f = await loadStatus();
+    if (run !== trackRun) return;
+    if (f && f.delivery) {
+      const done = f.delivery === 'shown', dead = f.delivery === 'offline' || f.delivery === 'stuck';
+      toast((done ? '✓ ' : '') + DELIVERY[f.delivery], done || dead ? 6000 : 60000);
+      if (done || dead) return;
+    }
+    await new Promise(r => setTimeout(r, 3000));
+  }
 }
 loadStatus();
-setInterval(loadStatus, 30000);
+setInterval(() => { if (!document.hidden) loadStatus(); }, 15000);
 
 function applyBrand(owner, tagline) {
   const name = (owner || '').trim();

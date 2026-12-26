@@ -212,6 +212,12 @@ bool httpBegin(HTTPClient &http, WiFiClientSecure &sec, WiFiClient &plain,
     http.addHeader("X-Token", gToken);
     http.addHeader("X-Device", "1");
     http.addHeader("X-FW", String(FW_VERSION));
+    // for the web app's status line: how well the frame hears the Wi-Fi
+    http.addHeader("X-RSSI", String(WiFi.RSSI()));
+    String ssid = WiFi.SSID();
+    for (size_t i = 0; i < ssid.length(); i++)
+      if (ssid[i] < 0x20 || ssid[i] > 0x7e) ssid[i] = '?';
+    http.addHeader("X-SSID", ssid);
   }
   return ok;
 }

@@ -342,6 +342,59 @@ def link_page(mode):
         f"{config.PUBLIC_BASE_URL}/join/{auth.guest_code()}", "Send to this frame",
         "drawings and photos, from your phone", "scan to open")
 
+def device_report(request):
+    """What the frame says about itself in its request headers (firmware
+    build 4 and later): Wi-Fi signal, network name, firmware build."""
+    out, h = {}, request.headers
+    try:
+        if h.get("x-rssi"):
+            out["rssi"] = max(-120, min(0, int(h["x-rssi"])))
+    except ValueError:
+        pass
+    if h.get("x-ssid"):
+        out["ssid"] = h["x-ssid"][:32]
+    if h.get("x-fw", "").isdigit():
+        out["fw"] = int(h["x-fw"])
+    return out
+
+
+def frame_status(role):
+    """Is the frame reachable, how good is its Wi-Fi, and has the picture
+    people last asked for reached the glass?"""
+    import time as _t
+    st, now = modes.get_state(), _t.time()
+    try:
+        age = (datetime.datetime.now()
+               - datetime.datetime.fromisoformat(st["last_seen"])).total_seconds()
+    except (KeyError, TypeError, ValueError):
+        age = None
+    dl_at, poll_at = st.get("dl_at") or 0, st.get("poll_at") or 0
+    dl_age = now - dl_at
+    # a redraw keeps the frame silent for a while, so a recent download
+    # also counts as a sign of life
+    online = (age is not None and age < 90) or dl_age < 240
+    ov = st.get("pending_override")
+    target = ov if ov in modes.BUILDERS else st.get("mode")
+    delivery = None
+    if target in modes.BUILDERS:
+        if (ov is None and st.get("shown_mode") == target
+                and st.get("shown_ver") == modes.content_version(target)):
+            delivery = "shown"
+        elif st.get("dl_mode") == target and dl_at > poll_at:
+            # downloaded, and no word from the frame since
+            delivery = "drawing" if dl_age < 240 else "stuck"
+        elif not online:
+            delivery = "offline"
+        elif poll_at:
+            delivery = "waiting"
+    out = {"online": online, "age_s": None if age is None else int(age),
+           "mode": st.get("mode"), "target": target, "delivery": delivery,
+           "rssi": st.get("rssi") if online else None, "fw": st.get("fw")}
+    if role == "owner":
+        out["ssid"] = st.get("ssid")
+    return out
+
+
 @app.get("/api/frame/{mode}")
 def frame(mode: str, request: Request,
           nav: str = Query(None),
@@ -382,6 +435,9 @@ def frame(mode: str, request: Request,
                "mode": effective}
     if x_device and override == effective:
         updates["pending_override"] = None  # delivered
+    if x_device:
+        import time as _t
+        updates.update(dl_mode=effective, dl_at=_t.time(), **device_report(request))
     modes.set_state(**updates)
 
     headers = {"ETag": c["etag"], "X-Active-Mode": effective}
@@ -403,9 +459,10 @@ def preview(mode: str, token: str = Query("")):
 
 
 @app.get("/api/status")
-def status(token: str = Query("")):
+def status(request: Request, token: str = Query("")):
     check(token)
-    return {**modes.get_state(), "photos": modes.list_photos()}
+    return {**modes.get_state(), "photos": modes.list_photos(),
+            "frame": frame_status(request.state.role)}
 
 
 # ---------------- firmware (over-the-air update) ----------------
@@ -607,8 +664,13 @@ async def wait_ep(mode: str, request: Request, ver: str = Query(""),
     # first poll has no version to compare against
     if request.headers.get("x-device") and modes.birthday_checkin(fresh_boot=not ver):
         bump()
-    modes.set_state(last_seen=datetime.datetime.now().isoformat(timespec="seconds"),
-                    mode=mode)
+    seen = {"last_seen": datetime.datetime.now().isoformat(timespec="seconds"),
+            "mode": mode}
+    if request.headers.get("x-device"):
+        # the frame only sends the version of a picture once it is on the glass
+        seen.update(shown_mode=mode, shown_ver=ver, poll_at=_t.time(),
+                    **device_report(request))
+    modes.set_state(**seen)
     start = _t.monotonic()
     seen_gen = -1
     last_check = -999.0
