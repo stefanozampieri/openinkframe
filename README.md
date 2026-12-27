@@ -112,7 +112,7 @@ behind one address.
 | Who | How they get in | What they can do |
 |---|---|---|
 | Owner | Password, chosen at first setup, changed in Settings | Everything |
-| Family | Invite link from Settings, or the QR code on the frame | Send drawings and photos, show a photo |
+| Family | Invite link from Settings, or the QR code on the frame | Send drawings and photos, show, turn or remove a photo |
 | Scripts | API key created in Settings | Push a picture or a text message |
 | The frame | Its device code (`GIFT_TOKEN`) | Fetch pictures and firmware |
 

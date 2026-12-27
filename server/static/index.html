@@ -620,7 +620,7 @@ details.more > *:not(summary) { margin-top: 13px; }
     <button class="sendbtn" id="savesettings" style="justify-content:center">Save</button>
 
     <h4 class="acch">Family invite</h4>
-    <p class="hint">Anyone with this link can send drawings and photos. They cannot
+    <p class="hint">Anyone with this link can send drawings and photos, and turn or remove photos. They cannot
     open these settings.</p>
     <input class="textinput" id="inviteurl" readonly>
     <div class="accrow">
@@ -656,7 +656,7 @@ details.more > *:not(summary) { margin-top: 13px; }
 
 <script>
 // BASE: path this frame is served under ("" or e.g. "/mom"). ROLE: 'owner' or
-// 'guest' (family invite: can draw and add photos, cannot change settings).
+// 'guest' (family invite: can draw, add, turn and remove photos, cannot change settings).
 const BASE = '__GF_BASE__', ROLE = '__GF_ROLE__';
 const api = (p) => BASE + p;
 document.body.classList.add(ROLE);
@@ -901,7 +901,7 @@ async function loadPhotos() {
       await fetch(api('/api/photos/' + encodeURIComponent(name)), { method: 'DELETE' });
       toast('Removed'); loadPhotos(); refreshStage(800);
     };
-    if (ROLE === 'owner') d.append(rm);
+    d.append(rm);
     const dl = document.createElement('button'); dl.className = 'dl';
     dl.title = 'Save to your photos';
     dl.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>';

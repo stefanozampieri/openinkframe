@@ -132,8 +132,6 @@ def allowed_roles(method, path):
         return {"owner"}
     if path == "/api/settings" and method != "GET":
         return {"owner"}
-    if path.startswith("/api/photos/") and method == "DELETE":
-        return {"owner"}
     return {"owner", "guest"}
 
 
